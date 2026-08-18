@@ -83,7 +83,7 @@ $$\text{SE} = \frac{s}{\sqrt{2(n-1)}}$$</li>
 <li><strong>Lack of Scale Invariance:</strong> Their implementation of Peter Jäckel’s <a href="http://www.jaeckel.org/HyperbolicLocalVolatility.pdf">hyperbolic local volatility model</a> violates scale invariance. If both the spot price and strike price are scaled down by a factor of 100, the price of a geometric Asian option should logically scale down by 100 as well. This property does not hold true in their code. I replicated their methodology as faithfully as possible using data from the text; my resulting prices were highly similar (yielding a relative error of roughly 10 bps but did not match perfectly).</li>
 </ul>
 <p>To resolve the scaling issue, the correct configuration requires fixing the spot price at 1.0 alongside normalized strikes at 0.8, 1.0, and 1.2.</p>
-<p>Ultimately, the core conclusions highlighted in the paper remain valid, though incorporating a Brownian Bridge framework (indicated by the <code>_bb</code> suffix below) is absolutely essential. Utilizing 64 scrambling paths with an $N = 4,096 \times 64$ setup, we get the following results:</p>
+<p>Ultimately, the core conclusions highlighted in the paper remain valid, though incorporating a Brownian Bridge framework (indicated by the <code>_bb</code> suffix below) is absolutely essential. Utilizing 64 scrambling paths with an N = 4,096 * 64 setup, we get the following results:</p>
 <h2 id="itm-results-k--08">ITM Results (K = 0.8)</h2>
 <table>
 	<thead>
