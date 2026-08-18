@@ -3,7 +3,7 @@
 <head>
   <link href="https://gmpg.org/xfn/11" rel="profile">
   <meta http-equiv="content-type" content="text/html; charset=utf-8">
-  <meta name="generator" content="Hugo 0.161.1">
+  <meta name="generator" content="Hugo 0.165.0">
 
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -73,6 +73,36 @@
     <div class="posts">
 <article class="post">
   <h1 class="post-title">
+    <a href="https://chasethedevil.github.io/post/heston-vs-sabr-slice-by-slice-fit/">Heston vs SABR slice by slice fit</a>
+  </h1>
+  <time datetime="2014-05-15T22:06:00Z" class="post-date">Thu, May 15, 2014</time>
+  <p>Some people use <a href="http://www.google.com/url?sa=t&amp;rct=j&amp;q=&amp;esrc=s&amp;source=web&amp;cd=1&amp;cad=rja&amp;uact=8&amp;ved=0CCoQFjAA&amp;url=http%3A%2F%2Fpapers.ssrn.com%2Fsol3%2Fpapers.cfm%3Fabstract_id%3D1496982&amp;ei=nx11U6QOoozQBcrfgIAK&amp;usg=AFQjCNHi149E0_JiOzZRT9kgDWWYvHWlFQ&amp;sig2=ZnhySOuJd8V-jBcWo4Ky2w&amp;bvm=bv.66699033,d.d2k">Heston to fit one slice</a> of a volatility surface. In this case, some parameters are clearly redundant. Still, I was wondering how it fared against SABR, which is always used to fit a slice. And what about Schobel-Zhu?
+<figure><img src="/post/Screenshot%20from%202014-05-15%2021%2020%2028.png"><figcaption>
+			<h4>Aggregated error in fit per slice on 10 surfaces</h4>
+		</figcaption>
+</figure>
+</p>
+<p>With Heston, the calibration is actually slightly better with kappa=0, that is, without mean reversion, because the global optimization is easier and the mean reversion is fully redundant. It&rsquo;s still quite remarkable that 3 parameters result in a fit as good as 5 parameters.</p>
+<p>This is however not the case for Schobel-Zhu, where each &ldquo;redundant parameter&rdquo; seem to make a slight difference in the quality of calibration. kappa = 0 deteriorate a little bit the fit (the mean error is clearly higher), and theta near 0 (so calibrating 4 parameters) is also a little worse (although better than kappa = 0). Also interestingly, the five parameters Schobel-Zhu fit is slightly better than Heston, but not so when one reduce the number of free parameters.</p>
+<p>So what about Heston vs SABR. It is interesting to consider the case of general Beta and Beta=1: it turns out that as confirmed for equities, beta=1 is actually a better choice.
+<figure><img src="/post/Screenshot%20from%202014-05-15%2021%2034%2049.png"><figcaption>
+			<h4>Aggregated error in fit per slice on 10 surfaces</h4>
+		</figcaption>
+</figure>
+</p>
+<p>Overall on my 10 surfaces composed each of around 10 slices, an admittedly small sample, Heston (without mean-reversion) fit is a little bit better than SABR. Also the <a href="/post/svi-on-top-of-sabr">SVI-SABR</a> idea from Gatheral is not great: the fit is clearly worse than SABR with Beta=1 and even worse than a simple quadratic.
+Of course the best overall fit is achieved with the classic SVI, because it has 6 parameters while the others have only 3.</p>
+<p>All the calibrations so far were done slice by slice independently, using levenberg marquardt on an initial guess found by differential evolution. Some people advocate for speed or stability of parameters reasons the idea of calibrating each slice using the previous slice as initial guess with a local optimizer like levenberg marquardt, in a bootstrapping fashion.
+<figure><img src="/post/Screenshot%20from%202014-05-15%2021%2051%2018.png">
+</figure>
+</p>
+<p>The results can be quite different, especially for SVI, which then becomes the worst, even worse than SVI-SABR, which is actually a subset of SVI with fewer parameters. How can this be?</p>
+<p>This is because as the number of parameters increases, the first slices optimizations have a disproportionate influence, and finding the real minimum is much more difficult, even with differential evolution for the first slice. It&rsquo;s easy to picture that you&rsquo;ll have much more chances to get stuck in some local minimum. It&rsquo;s interesting to note that the real stochastic volatility models are actually better behaved in this regard, but I am not so sure that this kind of calibration is such a great idea in general.</p>
+<p>In practice, the SVI parameters fitted independently evolve in a given surface on each slice in a smooth manner, mostly monotonically. It&rsquo;s just that to go from one set on one slice to the other on the next slice, you might have to do something more than a local optimization.</p>
+
+  
+</article><article class="post">
+  <h1 class="post-title">
     <a href="https://chasethedevil.github.io/post/quadratic-spline-with-knots-at-mid-points/">Quadratic Spline with Knots at Mid-Points</a>
   </h1>
   <time datetime="2014-05-14T14:12:00Z" class="post-date">Wed, May 14, 2014</time>
@@ -84,14 +114,14 @@
 </p>
 <p>On the non monotonic discrete density data of my earlier blog entry, this gives:
 <figure><img src="/post/Screenshot%20from%202014-05-14%2014%2000%2008.png"><figcaption>
-      <h4>QSpline is the quadratic spline</h4>
-    </figcaption>
+			<h4>QSpline is the quadratic spline</h4>
+		</figcaption>
 </figure>
 </p>
 <p>Unfortunately, interpolating small prices with such a spline results in a highly oscillating interpolation: this is the <a href="http://www.sciencedirect.com/science/article/pii/0021904591900348">Gibbs phenomenon for splines</a>. We need to loose strict C1 continuity for practical applications, and use a first derivative approximation instead, very much like the Harmonic cubic spline.
 <figure><img src="/post/Screenshot%20from%202014-05-14%2014%2004%2033.png"><figcaption>
-      <h4>On Jaeckel data, the quadratic spline on prices is highly oscillating</h4>
-    </figcaption>
+			<h4>On Jaeckel data, the quadratic spline on prices is highly oscillating</h4>
+		</figcaption>
 </figure>
 </p>
 
@@ -169,93 +199,93 @@ P. Jaeckel has defied the limits of accuracy with his<a href="http://www.pjaecke
 <p>A few years ago, P. Jaeckel produced a much better algorithm than a simple Newton or Brent solver, in his paper <a href="http://www.jaeckel.org/ByImplication.pdf">By Implication</a>. There is also a much <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1027282">simpler algorithm from Li</a>, based on SOR and a good initial guess for SOR, which I found to be actually quite robust and fast. Now P. Jaeckel has <a href="http://www.jaeckel.org/LetsBeRational.pdf">a newer algorithm</a>, faster and more accurate, close to double accuracy.</p>
 <p>I have tested those on 1 million options of random volatility (between 0.001 and 3), random strikes (N deviations with a cap at 1M) for a few expiries.<!-- raw HTML omitted --><!-- raw HTML omitted -->In terms of performance, the results are independent of expiries, but in terms of accuracy, the new Jaeckel algorithm is particularly more accurate for the long-term options (5y and 15y).</p>
 <table>
-  <thead>
-      <tr>
-          <th>Algorithm</th>
-          <th>Expiry</th>
-          <th>Vol RMSE</th>
-          <th>Price RMSE</th>
-          <th>Time</th>
-      </tr>
-  </thead>
-  <tbody>
-      <tr>
-          <td>Jaeckel2014</td>
-          <td>5y</td>
-          <td>3.8E-16</td>
-          <td>2.1E-16</td>
-          <td>1.8s</td>
-      </tr>
-      <tr>
-          <td>Jaeckel2006</td>
-          <td>5y</td>
-          <td>1.3E-10</td>
-          <td>1.1E-10</td>
-          <td>3.0s</td>
-      </tr>
-      <tr>
-          <td>Jaeckel2014</td>
-          <td>15y</td>
-          <td>2.0E-12</td>
-          <td>2.4E-16</td>
-          <td>1.8s</td>
-      </tr>
-      <tr>
-          <td>Jaeckel2006</td>
-          <td>15y</td>
-          <td>1.5E-7</td>
-          <td>8.0E-11</td>
-          <td>2.7s</td>
-      </tr>
-  </tbody>
+	<thead>
+			<tr>
+					<th>Algorithm</th>
+					<th>Expiry</th>
+					<th>Vol RMSE</th>
+					<th>Price RMSE</th>
+					<th>Time</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Jaeckel2014</td>
+					<td>5y</td>
+					<td>3.8E-16</td>
+					<td>2.1E-16</td>
+					<td>1.8s</td>
+			</tr>
+			<tr>
+					<td>Jaeckel2006</td>
+					<td>5y</td>
+					<td>1.3E-10</td>
+					<td>1.1E-10</td>
+					<td>3.0s</td>
+			</tr>
+			<tr>
+					<td>Jaeckel2014</td>
+					<td>15y</td>
+					<td>2.0E-12</td>
+					<td>2.4E-16</td>
+					<td>1.8s</td>
+			</tr>
+			<tr>
+					<td>Jaeckel2006</td>
+					<td>15y</td>
+					<td>1.5E-7</td>
+					<td>8.0E-11</td>
+					<td>2.7s</td>
+			</tr>
+	</tbody>
 </table>
 <p>The maximum error from Jaeckel2006 is around 1e-8, while the one from Jaeckel2014 is 2e-15 (for very large unrealistic strike)</p>
 <p>As a comparison, the simpler Li SOR-TS algorithm follows the given price accuracy independently of the expiry; I have tested with 1E-12. The error in implied volatility will be slightly higher: different close vols can give the same price due to the maximum achievable accuracy of the Black-Scholes formula with double numbers, even with <a href="/post/from-double-precision-normal-density-to-double-precision-cumulative-normal-distribution">a good cumulative normal distribution implementation</a>. Its performance is however dependent on the number of deviations considered: closer to ATM means faster for Li algorithm.&lt;</p>
 <table>
-  <thead>
-      <tr>
-          <th>Algorithm</th>
-          <th>Expiry</th>
-          <th>Deviation</th>
-          <th>Vol RMSE</th>
-          <th>Price RMSE</th>
-          <th>Time</th>
-      </tr>
-  </thead>
-  <tbody>
-      <tr>
-          <td>Jaeckel2014</td>
-          <td>1y</td>
-          <td>5</td>
-          <td>4.2E-16</td>
-          <td>2.0E-17</td>
-          <td>1.8s</td>
-      </tr>
-      <tr>
-          <td>LiSORTS</td>
-          <td>1y</td>
-          <td>5</td>
-          <td>8.5E-9</td>
-          <td>1.9E-13</td>
-          <td>2.1s</td>
-      </tr>
-      <tr>
-          <td>Jaeckel2014</td>
-          <td>1y</td>
-          <td>3</td>
-          <td>3.1E-16</td>
-          <td>5.9E-17</td>
-          <td>1.7s</td>
-      </tr>
-      <tr>
-          <td>LiSORTS</td>
-          <td>1y</td>
-          <td>3</td>
-          <td>4.3E-12</td>
-          <td>1.6E-13</td>
-          <td>1.3s</td>
-      </tr>
-  </tbody>
+	<thead>
+			<tr>
+					<th>Algorithm</th>
+					<th>Expiry</th>
+					<th>Deviation</th>
+					<th>Vol RMSE</th>
+					<th>Price RMSE</th>
+					<th>Time</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Jaeckel2014</td>
+					<td>1y</td>
+					<td>5</td>
+					<td>4.2E-16</td>
+					<td>2.0E-17</td>
+					<td>1.8s</td>
+			</tr>
+			<tr>
+					<td>LiSORTS</td>
+					<td>1y</td>
+					<td>5</td>
+					<td>8.5E-9</td>
+					<td>1.9E-13</td>
+					<td>2.1s</td>
+			</tr>
+			<tr>
+					<td>Jaeckel2014</td>
+					<td>1y</td>
+					<td>3</td>
+					<td>3.1E-16</td>
+					<td>5.9E-17</td>
+					<td>1.7s</td>
+			</tr>
+			<tr>
+					<td>LiSORTS</td>
+					<td>1y</td>
+					<td>3</td>
+					<td>4.3E-12</td>
+					<td>1.6E-13</td>
+					<td>1.3s</td>
+			</tr>
+	</tbody>
 </table>
 <p>Actually, I have cheated in my Li SOR-TS implementation: I have reused the idea from P. Jaeckel to compute the Black-Scholes price with <code>erfc_x</code> (unscaled erfc) instead of <code>erfc</code>. This simple change divides the number of <code>exp</code> calls by 2. Without this trick, for 5 deviations, SOR-TS took 3.6s (almost twice the time).</p>
 <p>I would not be surprised if this was the main performance improvement between the two Jaeckels.</p>
@@ -268,94 +298,94 @@ P. Jaeckel has defied the limits of accuracy with his<a href="http://www.pjaecke
   <time datetime="2014-03-17T15:25:00Z" class="post-date">Mon, Mar 17, 2014</time>
   <p>Tension splines can produce in some cases <a href="/post/c2-arbitrage-free-interpolation-with-tension-splines">arbitrage free C2 interpolation</a> of options, but unfortunately this is not guaranteed. It turns out that, on some not so nice looking data, where the discrete probability density is not monotone but only positive, all previously considered interpolation fail (spline in volatility or variance, tension spline in log prices, harmonic spline on prices).</p>
 <table>
-  <thead>
-      <tr>
-          <th>K</th>
-          <th>vol</th>
-          <th>put</th>
-          <th>b-slope</th>
-          <th>b-convexity</th>
-      </tr>
-  </thead>
-  <tbody>
-      <tr>
-          <td>300.0</td>
-          <td>0.682</td>
-          <td>0.090</td>
-          <td>0.00e+00</td>
-          <td>0.00e+00</td>
-      </tr>
-      <tr>
-          <td>310.0</td>
-          <td>0.654</td>
-          <td>0.136</td>
-          <td>4.60e-03</td>
-          <td>0.00e+00</td>
-      </tr>
-      <tr>
-          <td>320.0</td>
-          <td>0.621</td>
-          <td>0.192</td>
-          <td>5.60e-03</td>
-          <td>1.00e-03</td>
-      </tr>
-      <tr>
-          <td>330.0</td>
-          <td>0.594</td>
-          <td>0.288</td>
-          <td>9.60e-03</td>
-          <td>4.00e-03</td>
-      </tr>
-      <tr>
-          <td>340.0</td>
-          <td>0.560</td>
-          <td>0.404</td>
-          <td>1.16e-02</td>
-          <td>2.00e-03</td>
-      </tr>
-      <tr>
-          <td>350.0</td>
-          <td>0.520</td>
-          <td>0.530</td>
-          <td>1.26e-02</td>
-          <td>1.00e-03</td>
-      </tr>
-      <tr>
-          <td>360.0</td>
-          <td>0.484</td>
-          <td>0.736</td>
-          <td>2.06e-02</td>
-          <td>8.00e-03</td>
-      </tr>
-      <tr>
-          <td>370.0</td>
-          <td>0.467</td>
-          <td>1.232</td>
-          <td>4.96e-02</td>
-          <td>2.90e-02</td>
-      </tr>
-      <tr>
-          <td>380.0</td>
-          <td>0.442</td>
-          <td>1.898</td>
-          <td>6.66e-02</td>
-          <td>1.70e-02</td>
-      </tr>
-      <tr>
-          <td>390.0</td>
-          <td>0.427</td>
-          <td>3.104</td>
-          <td>1.21e-01</td>
-          <td>5.40e-02</td>
-      </tr>
-      <tr>
-          <td>400.0</td>
-          <td>0.412</td>
-          <td>4.930</td>
-          <td>1.83e-01</td>
-          <td>6.20e-02</td>
-      </tr>
-  </tbody>
+	<thead>
+			<tr>
+					<th>K</th>
+					<th>vol</th>
+					<th>put</th>
+					<th>b-slope</th>
+					<th>b-convexity</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>300.0</td>
+					<td>0.682</td>
+					<td>0.090</td>
+					<td>0.00e+00</td>
+					<td>0.00e+00</td>
+			</tr>
+			<tr>
+					<td>310.0</td>
+					<td>0.654</td>
+					<td>0.136</td>
+					<td>4.60e-03</td>
+					<td>0.00e+00</td>
+			</tr>
+			<tr>
+					<td>320.0</td>
+					<td>0.621</td>
+					<td>0.192</td>
+					<td>5.60e-03</td>
+					<td>1.00e-03</td>
+			</tr>
+			<tr>
+					<td>330.0</td>
+					<td>0.594</td>
+					<td>0.288</td>
+					<td>9.60e-03</td>
+					<td>4.00e-03</td>
+			</tr>
+			<tr>
+					<td>340.0</td>
+					<td>0.560</td>
+					<td>0.404</td>
+					<td>1.16e-02</td>
+					<td>2.00e-03</td>
+			</tr>
+			<tr>
+					<td>350.0</td>
+					<td>0.520</td>
+					<td>0.530</td>
+					<td>1.26e-02</td>
+					<td>1.00e-03</td>
+			</tr>
+			<tr>
+					<td>360.0</td>
+					<td>0.484</td>
+					<td>0.736</td>
+					<td>2.06e-02</td>
+					<td>8.00e-03</td>
+			</tr>
+			<tr>
+					<td>370.0</td>
+					<td>0.467</td>
+					<td>1.232</td>
+					<td>4.96e-02</td>
+					<td>2.90e-02</td>
+			</tr>
+			<tr>
+					<td>380.0</td>
+					<td>0.442</td>
+					<td>1.898</td>
+					<td>6.66e-02</td>
+					<td>1.70e-02</td>
+			</tr>
+			<tr>
+					<td>390.0</td>
+					<td>0.427</td>
+					<td>3.104</td>
+					<td>1.21e-01</td>
+					<td>5.40e-02</td>
+			</tr>
+			<tr>
+					<td>400.0</td>
+					<td>0.412</td>
+					<td>4.930</td>
+					<td>1.83e-01</td>
+					<td>6.20e-02</td>
+			</tr>
+	</tbody>
 </table>
 <figure><img src="http://4.bp.blogspot.com/-AILZMFsJ09w/Uyb9SWnrYbI/AAAAAAAAHFE/3wzhISGziaU/s1600/Screenshot&#43;from&#43;2014-03-17&#43;14:34:04.png">
 </figure>
@@ -389,8 +419,8 @@ $$f&rsquo;^2 + f&rsquo;&rsquo; \geq 0$$</p>
 <p>This condition makes the interpolation on the log prices arbitrage free. As a first draft experiment, I just ensured numerically that the condition was valid, the resulting algorithm was fast enough and worked reasonably well.</p>
 <p>Here is how the normalized density looks like with a simple harmonic spline on the call prices, a cubic spline in the logarithm of call prices, and an optimized tension spline in the logarithm of call prices.</p>
 <p><figure><img src="/post/Screenshot%20from%202014-03-12%2018%2023%2002.png"><figcaption>
-      <h4>logarithm of the curvature</h4>
-    </figcaption>
+			<h4>logarithm of the curvature</h4>
+		</figcaption>
 </figure>
 
 The blank spot for the Log curve (spline) corresponds to negative curvature, that is, arbitrage. Notice how the tension spline is fully continuous, with no real spikes.</p>
@@ -409,18 +439,6 @@ The blank spot for the Log curve (spline) corresponds to negative curvature, tha
    
 
 I always wondered if Bachelier was really worse than Black-Scholes in practice. As an experiment I fit various implied volatility surfaces with Bachelier and Black-Scholes and look at the average error in implied volatility by slice.<br /><br />In theory Bachelier is appealing because slightly simpler: log returns are a bit more challenging to think about than returns. And it also takes indirectly into account the fact that OTM calls are less likely than OTM puts because of default risk, if you assume absorbing probability at strike 0.<br /><br /><table align="center" cellpadding="0" cellspacing="0" class="tr-caption-container" style="margin-left: auto; margin-right: auto; text-align: center;"><tbody><tr><td style="text-align: center;"><a href="http://4.bp.blogspot.com/-FtWwKMYTItY/Uxn4UIURgnI/AAAAAAAAHDk/qJDWTdPl6gw/s1600/bachelier.png" imageanchor="1" style="margin-left: auto; margin-right: auto;"><img border="0" src="http://4.bp.blogspot.com/-FtWwKMYTItY/Uxn4UIURgnI/AAAAAAAAHDk/qJDWTdPl6gw/s1600/bachelier.png" height="336" width="400" /></a></td></tr><tr><td class="tr-caption" style="text-align: center;">Bachelier</td></tr></tbody></table><table align="center" cellpadding="0" cellspacing="0" class="tr-caption-container" style="margin-left: auto; margin-right: auto; text-align: center;"><tbody><tr><td style="text-align: center;"><a href="http://4.bp.blogspot.com/-XGjl9Pcs5aY/Uxn4aNFFB8I/AAAAAAAAHDs/-v8zOpNFu24/s1600/black.png" imageanchor="1" style="margin-left: auto; margin-right: auto;"><img border="0" src="http://4.bp.blogspot.com/-XGjl9Pcs5aY/Uxn4aNFFB8I/AAAAAAAAHDs/-v8zOpNFu24/s1600/black.png" height="336" width="400" /></a></td></tr><tr><td class="tr-caption" style="text-align: center;">Black-Scholes</td></tr></tbody></table>The error is in general smaller for Black-Scholes for short expiries, and higher for long expiries when compared to Bachelier. Interestingly, in theory, the difference of the models is more pronounced for longer expiries. One would have imagined that for very short expiries Bachelier would be equivalent to Black, it is not the case in term of fitting the smile.<br /><br />Displaced diffusion (mixing both Bachelier and Black linearly) allows to gain x2 accuracy.<br /><br /><table align="center" cellpadding="0" cellspacing="0" class="tr-caption-container" style="margin-left: auto; margin-right: auto; text-align: center;"><tbody><tr><td style="text-align: center;"><a href="http://2.bp.blogspot.com/-zCvfSvMtsmc/Uxn5HHk0gBI/AAAAAAAAHD0/FrFzvnmnd08/s1600/dd.png" imageanchor="1" style="margin-left: auto; margin-right: auto;"><img border="0" src="http://2.bp.blogspot.com/-zCvfSvMtsmc/Uxn5HHk0gBI/AAAAAAAAHD0/FrFzvnmnd08/s1600/dd.png" height="336" width="400" /></a></td></tr><tr><td class="tr-caption" style="text-align: center;">Displaced Diffusion</td></tr></tbody></table>What about SABR? Let's look at lognormal SABR, usually used for equities.<br /><table align="center" cellpadding="0" cellspacing="0" class="tr-caption-container" style="margin-left: auto; margin-right: auto; text-align: center;"><tbody><tr><td style="text-align: center;"><a href="http://2.bp.blogspot.com/-lvB1kTAXh7U/Uxn5VHjEWvI/AAAAAAAAHD8/XMGwCisCiKg/s1600/sabr.png" imageanchor="1" style="margin-left: auto; margin-right: auto;"><img border="0" src="http://2.bp.blogspot.com/-lvB1kTAXh7U/Uxn5VHjEWvI/AAAAAAAAHD8/XMGwCisCiKg/s1600/sabr.png" height="336" width="400" /></a></td></tr><tr><td class="tr-caption" style="text-align: center;">Lognormal SABR (beta=1)</td></tr></tbody></table>The fit is much better for long expiries, but not so great for a few outliers for long maturities, it can be actually worse than the simple displaced diffusion. A normal SABR might fix that.<br /><br /><table align="center" cellpadding="0" cellspacing="0" class="tr-caption-container" style="margin-left: auto; margin-right: auto; text-align: center;"><tbody><tr><td style="text-align: center;"><a href="http://3.bp.blogspot.com/-QcGK_40mOHQ/Uxn5qLeI45I/AAAAAAAAHEE/tMWUPEtaxvs/s1600/sabr0.png" imageanchor="1" style="margin-left: auto; margin-right: auto;"><img border="0" src="http://3.bp.blogspot.com/-QcGK_40mOHQ/Uxn5qLeI45I/AAAAAAAAHEE/tMWUPEtaxvs/s1600/sabr0.png" height="336" width="400" /></a></td></tr><tr><td class="tr-caption" style="text-align: center;">Normal SABR (beta=0) using Hagan lognormal formula</td></tr></tbody></table>If one relies on the standard lognormal formula, the beta=0 SABR behaves very badly.<br /><table align="center" cellpadding="0" cellspacing="0" class="tr-caption-container" style="margin-left: auto; margin-right: auto; text-align: center;"><tbody><tr><td style="text-align: center;"><a href="http://4.bp.blogspot.com/-kpi0HJKc25o/Uxn57qj8QpI/AAAAAAAAHEM/TLBa6dseWzI/s1600/Screenshot+from+2014-03-07+17:35:49.png" imageanchor="1" style="margin-left: auto; margin-right: auto;"><img border="0" src="http://4.bp.blogspot.com/-kpi0HJKc25o/Uxn57qj8QpI/AAAAAAAAHEM/TLBa6dseWzI/s1600/Screenshot+from+2014-03-07+17:35:49.png" height="321" width="400" /></a></td></tr><tr><td class="tr-caption" style="text-align: center;">Normal SABR using Hagan normal formula</td></tr></tbody></table>This is fixed using the normal (bpvol) Hagan formula directly. The fit is then better overall for long maturities as expected from Black-Scholes vs Bachelier behavior.<br /><br />If one look in log scale, the conclusion is not so obvious: beta=1 produces a better fit for a majority even for long expiries, but worse for a few (30% in my case) outliers.<br /><br />What's clear however, is that one should never use the Black implied volatility Hagan formula with beta=0. This leaves a question on displaced SABR. Is displaced SABR is better suited than SABR with varying beta?
-
-
-
-  
-</article><article class="post">
-  <h1 class="post-title">
-    <a href="https://chasethedevil.github.io/post/arbitrage-free-wiggles/">Arbitrage Free Wiggles</a>
-  </h1>
-  <time datetime="2014-03-03T17:13:00Z" class="post-date">Mon, Mar 3, 2014</time>
-   
-
-Peter Jaeckel, in a <a href="http://www.pjaeckel.webspace.virginmedia.com/ClampingDownOnArbitrage.pdf">recent paper (pdf)</a>, shows that something that sounds like a reasonable arbitrage free interpolation can produce wiggles in the implied volatility slice.<br /><br />The interpolation in question is using some convexity preserving spline on call and put option prices directly and in strike, assuming those input prices are arbitrage free. This is very similar to <a href="http://nkahale.free.fr/papers/Interpolation.pdf">Kahale interpolation (pdf)</a>.<br /><br />It seemed too crazy for me so I had to try out his example. And using a <a href="http://papers.ssrn.com/abstract=2175002">harmonic spline</a>, it does produce arbitrage free wiggles.<br /><table align="center" cellpadding="0" cellspacing="0" class="tr-caption-container" style="margin-left: auto; margin-right: auto; text-align: center;"><tbody><tr><td style="text-align: center;"><a href="http://3.bp.blogspot.com/-HhHvYhvdlwU/UxSkNCTJiXI/AAAAAAAAHBQ/buAU6Q_wALM/s1600/Screenshot+from+2014-03-03+16:29:29.png" imageanchor="1" style="margin-left: auto; margin-right: auto;"><img border="0" src="http://3.bp.blogspot.com/-HhHvYhvdlwU/UxSkNCTJiXI/AAAAAAAAHBQ/buAU6Q_wALM/s1600/Screenshot+from+2014-03-03+16:29:29.png" height="297" width="400" /></a></td></tr><tr><td class="tr-caption" style="text-align: center;">Wiggles in the implied volatility</td></tr></tbody></table>If we look at the probability density (the curvature), the Harmonic spline maintains a positive density, nearly piecewise flat in log scale, while Hyman, because it preserves only monotonicity, has some negative density which are cut out from the graph.<br /><table align="center" cellpadding="0" cellspacing="0" class="tr-caption-container" style="margin-left: auto; margin-right: auto; text-align: center;"><tbody><tr><td style="text-align: center;"><a href="http://2.bp.blogspot.com/-UKuoXUcVRYY/UxSk1ylZ7jI/AAAAAAAAHBY/RDxMR2Q69GY/s1600/Screenshot+from+2014-03-03+16:47:46.png" imageanchor="1" style="margin-left: auto; margin-right: auto;"><img border="0" src="http://2.bp.blogspot.com/-UKuoXUcVRYY/UxSk1ylZ7jI/AAAAAAAAHBY/RDxMR2Q69GY/s1600/Screenshot+from+2014-03-03+16:47:46.png" height="297" width="400" /></a></td></tr><tr><td class="tr-caption" style="text-align: center;">Probability Density</td></tr></tbody></table>In reality, if we look at the interpolation of prices in log scale, one can see that splines won't behave as expected at first on small numbers: they will give a much higher weight to the high values, producing something like a piecewise linear interpolation.<br /><div class="separator" style="clear: both; text-align: center;"><a href="http://1.bp.blogspot.com/-5WOPPmW088c/UxSml6PGWmI/AAAAAAAAHBk/xOfiaaRcpLI/s1600/Screenshot+from+2014-03-03+16:57:33.png" imageanchor="1" style="margin-left: 1em; margin-right: 1em;"><img border="0" src="http://1.bp.blogspot.com/-5WOPPmW088c/UxSml6PGWmI/AAAAAAAAHBk/xOfiaaRcpLI/s1600/Screenshot+from+2014-03-03+16:57:33.png" height="297" width="400" /></a></div><br />In reality, what one really wants for such data is to just interpolate the log prices with a spline, not the prices. This is the curve named "Log" in the graphs, where a simple cubic spline is used on the log prices, and fed to exp after interpolation.<br /><br />Now it sounds like a reasonable arbitrage free interpolation would be to interpolate the discrete density log linearly, in a similar spirit as <a href="http://finmod.co.za/interpreview.pdf">Hagan-West yield curve interpolation</a> (pdf).<br /><br />In general, if you interpolate very small numbers with a spline, you probably are doing something wrong.
 
 
 

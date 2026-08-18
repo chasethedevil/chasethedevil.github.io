@@ -3,7 +3,7 @@
 <head>
   <link href="https://gmpg.org/xfn/11" rel="profile">
   <meta http-equiv="content-type" content="text/html; charset=utf-8">
-  <meta name="generator" content="Hugo 0.161.1">
+  <meta name="generator" content="Hugo 0.165.0">
 
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -76,15 +76,15 @@
 <p>The industry standard for solving the Black-Scholes implied volatility is Peter Jäckel <a href="http://www.jaeckel.org/LetsBeRational.pdf"><em>Let&rsquo;s be rational</em></a>. I was wondering if one could not create a robust mathematically backed solver at least as fast and accurate as Jäckel&rsquo;s algorithm.</p>
 <p>It turns out that it is not so difficult to extend the monotone convergence proof to the Euler-Chebyshev method on the logarithm of normalized price. This is however not numerically robust enough when the normalized call option price (c) is close to 1: c is between 0 and 1, and when close to 1, the misbehaves numerically due to the limited floating point accuracy. It is not a convergence issue, but a true floating point arithmetic issue. A remedy is to switch to the log of the complementary normalized price (1-c). But then the Euler-Chebyshev method is not monotone on it. Fortunately, it turns out that <a href="https://en.wikipedia.org/wiki/Halley%27s_method">Halley&rsquo;s method</a> is monotone on the logarithm of the complementary normalized price. Overall, when combined, the methods lead to a much faster pricing: 3 iterations are enough to reach machine epsilon level of accuracy.</p>
 <figure><img src="/post/newton_chebyshev_halley.png"><figcaption>
-      <h4>Newton, Euler-Chebyshev and Halley&#39;s methods from Iterative Methods for the Solution of Equations by Traub (1964).</h4>
-    </figcaption>
+			<h4>Newton, Euler-Chebyshev and Halley&#39;s methods from Iterative Methods for the Solution of Equations by Traub (1964).</h4>
+		</figcaption>
 </figure>
 
 <p>For a truly robust solver, this is not enough. There are more floating point or practical convergence issues: a Bachelier based refinement for tiny prices is necessary, and polishing via the very accurate Jäckel Black-Scholes price function allows to reach closer to machine epsilon accuracy. This last polishing step end up relatively expensive compared to the rest (20% of computational time).</p>
 <p>Above, I have described the journey behind creating this new solver. The reverse journey also tells an interesting tale. We could start from the Black-Scholes option price, and notice that a really accurate Black-Scholes formula implementation (close to machine epsilon) is not trivial. The textbook formula based on the normal CDF, often used in various software systems used at banks or hedge funds, is not very accurate in many cases. One should really use Peter Jäckel&rsquo;s implementation everywhere, otherwise it is pointless to attempt to solve with such a high accuracy (in the paper, I thus make the Jäckel polishing step optional).</p>
 <figure><img src="/post/black_formula_accuracy.png"><figcaption>
-      <h4>Error in the Black-Scholes price with different formulas: textbook CDF, more advanced erfcx, and Jäckel&#39;s expansion. On those realistic examples, we hit Jäckel&#39;s expansion zone.</h4>
-    </figcaption>
+			<h4>Error in the Black-Scholes price with different formulas: textbook CDF, more advanced erfcx, and Jäckel&#39;s expansion. On those realistic examples, we hit Jäckel&#39;s expansion zone.</h4>
+		</figcaption>
 </figure>
 
 <p>I named the resulting solver with the somewhat cryptic name Thiophene, as <a href="https://en.wikipedia.org/wiki/Thiophene">Thiophene</a> is a chemical compound with formula \[ C_4 - H_4 - S \], and C-H-S are the initials of Choi, Huh and Su.</p>
@@ -112,8 +112,9 @@
         (d.head || d.body).appendChild(s);
     })();
 </script>
-<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
-<a href="https://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+		<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+		<a href="https://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+	
     </main>
 
     

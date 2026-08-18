@@ -3,7 +3,7 @@
 <head>
   <link href="https://gmpg.org/xfn/11" rel="profile">
   <meta http-equiv="content-type" content="text/html; charset=utf-8">
-  <meta name="generator" content="Hugo 0.161.1">
+  <meta name="generator" content="Hugo 0.165.0">
 
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -74,29 +74,29 @@
   <time datetime=2013-09-05T17:35:00Z class="post-date">Thu, Sep 5, 2013</time>
   <p>A coworker pointed to me that Andersen and Piterbarg book &ldquo;Interest Rate Modeling&rdquo; had a chapter on Fourier integration applied to Heston. The authors rely on the Lewis formula to price vanilla call options under Heston.
 <figure><img src="/post/lewis_formula.png"><figcaption>
-      <h4>Lewis formula</h4>
-    </figcaption>
+			<h4>Lewis formula</h4>
+		</figcaption>
 </figure>
 </p>
 <p>More importantly, they strongly advise the use of a Black-Scholes control variate. I had read about that idea before, and actually tried it in the Cos method, but it did not improve anything for the Cos method. So I was a bit sceptical. I decided to add the control variate to <a href="/post/attari-lord-kahl--cos-methods-comparison-on-heston/">my Attari code</a>. The results were very encouraging. So I pursued on implementing the Lewis formula and their basic integration scheme (no change of variable).
 <figure><img src="/post/attari_formula.png"><figcaption>
-      <h4>Attari formula</h4>
-    </figcaption>
+			<h4>Attari formula</h4>
+		</figcaption>
 </figure>
 
 <figure><img src="/post/carrmadan_formula.png"><figcaption>
-      <h4>Carr-Madan formula (used by Lord-Kahl)</h4>
-    </figcaption>
+			<h4>Carr-Madan formula (used by Lord-Kahl)</h4>
+		</figcaption>
 </figure>
 
 <figure><img src="/post/heston_formula.png"><figcaption>
-      <h4>Heston formula</h4>
-    </figcaption>
+			<h4>Heston formula</h4>
+		</figcaption>
 </figure>
 
 <figure><img src="/post/cos_formula.png"><figcaption>
-      <h4>Cos formula</h4>
-    </figcaption>
+			<h4>Cos formula</h4>
+		</figcaption>
 </figure>
 </p>
 <p>My impression is that the Lewis formula is not so different from the Attari formula in practice: both have a quadratic denominator, and are of similar complexity. The Lewis formula makes the Black-Scholes control variate real (the imaginary part of the characteristic function is null). The Cos formula looks quite different, but it actually is not that much different as the Vk are quadratic in the denominator as well. I still have this idea of showing how close it is to Attari in spirit.</p>
@@ -108,26 +108,26 @@
 </p>
 <p>I had to push to 512 points for the Cos method and L=24 (truncation) in order to have a similar accuracy as Attari and Andersen-Piterbarg with 200 points and a control variate. For 1000 options here are the computation times (the difference is smaller for 10 options, around 30%):</p>
 <table>
-  <thead>
-      <tr>
-          <th>Method</th>
-          <th>Time</th>
-      </tr>
-  </thead>
-  <tbody>
-      <tr>
-          <td>Attari</td>
-          <td>0.023s</td>
-      </tr>
-      <tr>
-          <td>Andersen-Piterbarg</td>
-          <td>0.024s</td>
-      </tr>
-      <tr>
-          <td>Cos</td>
-          <td>0.05s</td>
-      </tr>
-  </tbody>
+	<thead>
+			<tr>
+					<th>Method</th>
+					<th>Time</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Attari</td>
+					<td>0.023s</td>
+			</tr>
+			<tr>
+					<td>Andersen-Piterbarg</td>
+					<td>0.024s</td>
+			</tr>
+			<tr>
+					<td>Cos</td>
+					<td>0.05s</td>
+			</tr>
+	</tbody>
 </table>
 <p>Here is the accuracy on put options with a maturity of 2 days:
 <figure><img src="/post/cos_a_p_2d.png">
@@ -158,8 +158,9 @@
         (d.head || d.body).appendChild(s);
     })();
 </script>
-<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
-<a href="https://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+		<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+		<a href="https://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+	
     </main>
 
     

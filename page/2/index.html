@@ -3,7 +3,7 @@
 <head>
   <link href="https://gmpg.org/xfn/11" rel="profile">
   <meta http-equiv="content-type" content="text/html; charset=utf-8">
-  <meta name="generator" content="Hugo 0.161.1">
+  <meta name="generator" content="Hugo 0.165.0">
 
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -73,6 +73,22 @@
     <div class="posts">
 <article class="post">
   <h1 class="post-title">
+    <a href="https://chasethedevil.github.io/post/owen_scrambling_in_quantlib/">Owen Scrambling in Quantlib</a>
+  </h1>
+  <time datetime="2025-12-17T17:27:00Z" class="post-date">Wed, Dec 17, 2025</time>
+  <p>The state of the art of Sobol scrambling has changed slightly recently, thanks to the paper from Brent Burley of Walt Disney Studios <a href="https://jcgt.org/published/0009/04/01/paper.pdf">Practical Hash-based Owen Scrambling</a>.
+Before that, <a href="https://dl.acm.org/doi/10.1145/779359.779360">ACM Algorithm 823</a> by Hickernell and Hong was the usual reference. Brent Burley&rsquo;s algorithm is <strong>supposedly</strong> both faster and with better properties. In particular, it performs both shuffling and scrambling.</p>
+<p><a href="https://quantlib.wordpress.com/2024/02/03/scrambled-sobol-sequences/">Peter Caspers</a> implemented the new algorithm in Quantlib. It&rsquo;s neat to have some decent <a href="https://github.com/lballabio/QuantLib/blob/master/ql/math/randomnumbers/burley2020sobolrsg.cpp">implementation in CPP</a>. In applying the algorithm of the paper, a few sub-optimal choices were made:</p>
+<ul>
+<li>The base RNG for seeds (for the shuffling and scrambling) is Mersenne-Twister. Contrary to what I thought at the beginning, it is not used for skipping/jumping as the seeds are only set in the initialization, and are then constant for all numbers in the sequence. The skipping/jumping logic is however absent from the Quantlib CPP code, which is a bit unfortunate, but is almost trivial to code (just update the nextSequenceCounter_ variable).</li>
+<li>There is a 4-by-4 seeding logic which looks odd. The paper code processes 4 dimensions as it is specialized to CG, although even then, it processes those 4 dimensions slightly differently: a much simpler hash function is used (it is given in the code URL inside the paper) and the seed value is not updated by the hash function: the seed is merely hashed with the dimension number, for 4 dimensions.</li>
+</ul>
+<p>I don&rsquo;t really see what there is  to gain to follow this 4-by-4 seeding. It would be simpler and less concerning to simply use the RNG to produce N seeds where N is the number of dimensions (instead of N/4). The only possible gain with the 4-by-4 seeding is some memory (as only N/4 seeds are kept in memory), but the total amount is not significant: for 21000 dimensions, keeping all in memory takes around 656 KB (yes, 640 KB is not all we need!). The cost of 4-by-4 seeding is a potentially  less random scrambling.</p>
+<p>On the same subject, there is another new low discrepancy sequence which appears to have some good properties as well as being as fast to generate as Sobol, it&rsquo;s called <a href="https://dl.acm.org/doi/10.1145/3763272">SZ Sequence</a>.</p>
+
+  
+</article><article class="post">
+  <h1 class="post-title">
     <a href="https://chasethedevil.github.io/post/deep_neural_networks_and_julia/">Deep Neural Networks and Julia</a>
   </h1>
   <time datetime="2025-10-07T17:27:00Z" class="post-date">Tue, Oct 7, 2025</time>
@@ -119,8 +135,8 @@ Incidentally, I met Liu back when I was finishing my PhD in TU Delft around 2020
 <p>Evaluating at many many points becomes not much more expensive than evaluating at a few points only. This is what opens up the possibilities for the first 2 approaches based on the density.</p>
 <p>It turns out that it is not very difficult to rewrite the COS method so that it can make use of the NUFFT as well. I explain how to do it <a href="https://arxiv.org/abs/2507.13186v1">here</a>. Below is the throughput using NFFT.jl Julia package:
 <figure><img src="/post/heston_nufft.png"><figcaption>
-      <h4>Throughput on the Heston model with M=256 points.</h4>
-    </figcaption>
+			<h4>Throughput on the Heston model with M=256 points.</h4>
+		</figcaption>
 </figure>
 </p>
 <p>While a neat trick, it is however not 100% clear to me at this point where this is really useful: calibration typically involve a small number of strikes per maturity.</p>
@@ -137,8 +153,8 @@ Incidentally, I met Liu back when I was finishing my PhD in TU Delft around 2020
 
 <p>According to the litterature, the initial forward variance curve is typically built from the implied volatilities through the variance swap replication: for each maturity, the price of a newly issued variance swap is computed to this maturity, using the implied volatilities for this maturity. Then we may compute the forward variance by interpolating linearly the variance swap prices and differentiating. This leads to the plot below.</p>
 <figure><img src="/post/hestonhagan_forwarvariance_oct2024.png"><figcaption>
-      <h4>Forward variance curves for SPX500 as of October 2024.</h4>
-    </figcaption>
+			<h4>Forward variance curves for SPX500 as of October 2024.</h4>
+		</figcaption>
 </figure>
 
 <p>One immediate question is how much does the truncation range play a role in this forward variance curve? Above, we plot the replications prices based on filtering the input data up to 10 Delta / 90 Delta for each maturity. Beyond this range, liquidity is usually much lower and the reliability of the input quotes may not be as good.  The short end, and not so short forward variance up to 4 years is quite different. The long end is more aligned with something that looks like a basis spread between the two curves.</p>
@@ -156,147 +172,147 @@ If we were to use the true replication based forward variance curve, we would ef
 The paper suggests it is better than the popular alternatives such as the QE scheme of Leif Andersen. Reading it quickly, perhaps too quickly, I had the impression it would be more accurate especially when the number of time-steps is small.</p>
 <p>The scheme is simple to implement so I decided to spend a few minutes to try it out. I had some test example for the <a href="/post/a-new-scheme-for-heston_part2/">DVSS2X scheme</a> pricing a vanilla at-the-money option with Heston parameters v0=0.04, kappa=0.5, theta=0.04, rho=-0.9, sigma=1.0, and a time to maturity of 10 years. I don&rsquo;t remember exactly where those parameters come from, possibly from Andersen paper. My example was using 8 time-steps per year, which is not that much. And here are the results with 1M paths (using scrambled Sobol):</p>
 <table>
-  <thead>
-      <tr>
-          <th style="text-align: left">N</th>
-          <th style="text-align: left">Scheme</th>
-          <th style="text-align: right">Price</th>
-          <th style="text-align: right">Error</th>
-      </tr>
-  </thead>
-  <tbody>
-      <tr>
-          <td style="text-align: left">1M</td>
-          <td style="text-align: left">DVSS2X</td>
-          <td style="text-align: right">13.0679</td>
-          <td style="text-align: right">-0.0167</td>
-      </tr>
-      <tr>
-          <td style="text-align: left"></td>
-          <td style="text-align: left">IVI</td>
-          <td style="text-align: right">13.0302</td>
-          <td style="text-align: right">-0.0545</td>
-      </tr>
-      <tr>
-          <td style="text-align: left">4M</td>
-          <td style="text-align: left">DVSS2X</td>
-          <td style="text-align: right">13.0645</td>
-          <td style="text-align: right">-0.0202</td>
-      </tr>
-      <tr>
-          <td style="text-align: left"></td>
-          <td style="text-align: left">IVI</td>
-          <td style="text-align: right">13.0416</td>
-          <td style="text-align: right">-0.0431</td>
-      </tr>
-  </tbody>
+	<thead>
+			<tr>
+					<th style="text-align: left">N</th>
+					<th style="text-align: left">Scheme</th>
+					<th style="text-align: right">Price</th>
+					<th style="text-align: right">Error</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: left">1M</td>
+					<td style="text-align: left">DVSS2X</td>
+					<td style="text-align: right">13.0679</td>
+					<td style="text-align: right">-0.0167</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"></td>
+					<td style="text-align: left">IVI</td>
+					<td style="text-align: right">13.0302</td>
+					<td style="text-align: right">-0.0545</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">4M</td>
+					<td style="text-align: left">DVSS2X</td>
+					<td style="text-align: right">13.0645</td>
+					<td style="text-align: right">-0.0202</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"></td>
+					<td style="text-align: left">IVI</td>
+					<td style="text-align: right">13.0416</td>
+					<td style="text-align: right">-0.0431</td>
+			</tr>
+	</tbody>
 </table>
 <p>With Sobol scrambling and 1 million paths, the standard error of the Monte-Carlo simulation is lower than 0.01 and the error with this new IVI scheme is (much) larger than 3 standard deviations, indicating that the dominating error in the simulation is due to the discretization.</p>
 <p>It is not only less accurate, but also slower, because it requires 3 random numbers per time-step, compared to 2 random numbers for QE or DVSS2X. The paper is very well written, and this small example may not be representative but it does cast some doubts about how great is this new scheme in practice.</p>
 <p>While writing this, I noticed that the paper actually uses this same example, it corresponds to their Case 3 and it is indeed not obvious from the plots in the paper that this new IVI scheme is significanly better. There is one case, deep in the money (strike=60%), and very few time-steps (2 per year for example):</p>
 <table>
-  <thead>
-      <tr>
-          <th style="text-align: left">N</th>
-          <th style="text-align: left">Steps/Year</th>
-          <th style="text-align: left">Scheme</th>
-          <th style="text-align: right">Price</th>
-          <th style="text-align: right">Error</th>
-      </tr>
-  </thead>
-  <tbody>
-      <tr>
-          <td style="text-align: left">4M</td>
-          <td style="text-align: left">2</td>
-          <td style="text-align: left">DVSS2X</td>
-          <td style="text-align: right">44.1579</td>
-          <td style="text-align: right">-0.1721</td>
-      </tr>
-      <tr>
-          <td style="text-align: left"></td>
-          <td style="text-align: left"></td>
-          <td style="text-align: left">IVI</td>
-          <td style="text-align: right">44.2852</td>
-          <td style="text-align: right">-0.0449</td>
-      </tr>
-      <tr>
-          <td style="text-align: left"></td>
-          <td style="text-align: left">4</td>
-          <td style="text-align: left">DVSS2X</td>
-          <td style="text-align: right">44.2946</td>
-          <td style="text-align: right">-0.0353</td>
-      </tr>
-      <tr>
-          <td style="text-align: left"></td>
-          <td style="text-align: left"></td>
-          <td style="text-align: left">IVI</td>
-          <td style="text-align: right">44.3113</td>
-          <td style="text-align: right">-0.0187</td>
-      </tr>
-      <tr>
-          <td style="text-align: left"></td>
-          <td style="text-align: left">8</td>
-          <td style="text-align: left">DVSS2X</td>
-          <td style="text-align: right">44.3275</td>
-          <td style="text-align: right">-0.0025</td>
-      </tr>
-      <tr>
-          <td style="text-align: left"></td>
-          <td style="text-align: left"></td>
-          <td style="text-align: left">IVI</td>
-          <td style="text-align: right">44.3239</td>
-          <td style="text-align: right">-0.0061</td>
-      </tr>
-  </tbody>
+	<thead>
+			<tr>
+					<th style="text-align: left">N</th>
+					<th style="text-align: left">Steps/Year</th>
+					<th style="text-align: left">Scheme</th>
+					<th style="text-align: right">Price</th>
+					<th style="text-align: right">Error</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: left">4M</td>
+					<td style="text-align: left">2</td>
+					<td style="text-align: left">DVSS2X</td>
+					<td style="text-align: right">44.1579</td>
+					<td style="text-align: right">-0.1721</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"></td>
+					<td style="text-align: left"></td>
+					<td style="text-align: left">IVI</td>
+					<td style="text-align: right">44.2852</td>
+					<td style="text-align: right">-0.0449</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"></td>
+					<td style="text-align: left">4</td>
+					<td style="text-align: left">DVSS2X</td>
+					<td style="text-align: right">44.2946</td>
+					<td style="text-align: right">-0.0353</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"></td>
+					<td style="text-align: left"></td>
+					<td style="text-align: left">IVI</td>
+					<td style="text-align: right">44.3113</td>
+					<td style="text-align: right">-0.0187</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"></td>
+					<td style="text-align: left">8</td>
+					<td style="text-align: left">DVSS2X</td>
+					<td style="text-align: right">44.3275</td>
+					<td style="text-align: right">-0.0025</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"></td>
+					<td style="text-align: left"></td>
+					<td style="text-align: left">IVI</td>
+					<td style="text-align: right">44.3239</td>
+					<td style="text-align: right">-0.0061</td>
+			</tr>
+	</tbody>
 </table>
 <p>So the new scheme works reasonably well for (very) large time-steps, better than DVSS2 and likely better than QE (although, again, it is around 1.5x more costly). For smaller steps (but not that small), it may not be as accurate as QE and DVSS2. This is why QE was such a big deal at the time, it was significantly more accurate than a Euler discretization and allowed to use much less time-steps: from 100 or more to 10 (a factor larger than 10). IVI may be an improvement for very large step sizes, but it will matter much less for typical exotics pricing where observation dates are at worst yearly.</p>
 <p><strong>Update June 19, 2025</strong>
 Out of curiosity I wondered how it behaved on my <a href="/post/a-new-scheme-for-heston_part2/">forward start option test</a>. In the Table below I use 4M paths.</p>
 <table>
-  <thead>
-      <tr>
-          <th style="text-align: left">Scheme</th>
-          <th style="text-align: left">Steps/Year</th>
-          <th style="text-align: right">Price</th>
-      </tr>
-  </thead>
-  <tbody>
-      <tr>
-          <td style="text-align: left">DVSS2X</td>
-          <td style="text-align: left">4+1</td>
-          <td style="text-align: right">0.0184</td>
-      </tr>
-      <tr>
-          <td style="text-align: left"></td>
-          <td style="text-align: left">80</td>
-          <td style="text-align: right">0.0196</td>
-      </tr>
-      <tr>
-          <td style="text-align: left">QE</td>
-          <td style="text-align: left">4+1</td>
-          <td style="text-align: right">0.0190</td>
-      </tr>
-      <tr>
-          <td style="text-align: left"></td>
-          <td style="text-align: left">160</td>
-          <td style="text-align: right">0.0196</td>
-      </tr>
-      <tr>
-          <td style="text-align: left">IVI</td>
-          <td style="text-align: left">4+1</td>
-          <td style="text-align: right">0.0116</td>
-      </tr>
-      <tr>
-          <td style="text-align: left"></td>
-          <td style="text-align: left">80</td>
-          <td style="text-align: right">0.0185</td>
-      </tr>
-      <tr>
-          <td style="text-align: left"></td>
-          <td style="text-align: left">160</td>
-          <td style="text-align: right">0.0191</td>
-      </tr>
-  </tbody>
+	<thead>
+			<tr>
+					<th style="text-align: left">Scheme</th>
+					<th style="text-align: left">Steps/Year</th>
+					<th style="text-align: right">Price</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: left">DVSS2X</td>
+					<td style="text-align: left">4+1</td>
+					<td style="text-align: right">0.0184</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"></td>
+					<td style="text-align: left">80</td>
+					<td style="text-align: right">0.0196</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">QE</td>
+					<td style="text-align: left">4+1</td>
+					<td style="text-align: right">0.0190</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"></td>
+					<td style="text-align: left">160</td>
+					<td style="text-align: right">0.0196</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">IVI</td>
+					<td style="text-align: left">4+1</td>
+					<td style="text-align: right">0.0116</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"></td>
+					<td style="text-align: left">80</td>
+					<td style="text-align: right">0.0185</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"></td>
+					<td style="text-align: left">160</td>
+					<td style="text-align: right">0.0191</td>
+			</tr>
+	</tbody>
 </table>
 <p>Clearly, the IVI scheme is not adequate here, it seems to converge very slowly. The price with 4+1 steps is very off, especially compared to the other schemes. The implementation is fairly straighforward, so the IVI scheme may well have a flaw.</p>
 
@@ -325,70 +341,70 @@ should be
 <p>Indeed, with the original code from Rouah, the prices in the table of the paper from Benhamou Gobet and Miri are not reproduced to the last digit. With the above changes, they are.</p>
 <p>On the second point, it is surprising that the book does not mention that the approximation is not great. In particular, it does not mention that the calibrated parameters between Table 9.6 and Table 9.3 are vastly different (except for v0). The calibrated smile is plotted, which is great, but it is only plotted with the approximation formula. Plotting the same using the nearly exact semi-analytical representation of vanlla option prices would have been enlightening. We do it below, as Fabrice Rouah gives all the inputs (a very good thing):</p>
 <figure><img src="/post/hestonhagan_bgm_37d.png"><figcaption>
-      <h4>DJIA 37 days maturity.</h4>
-    </figcaption>
+			<h4>DJIA 37 days maturity.</h4>
+		</figcaption>
 </figure>
 
 <figure><img src="/post/hestonhagan_bgm_226d.png"><figcaption>
-      <h4>DJIA 226 days maturity.</h4>
-    </figcaption>
+			<h4>DJIA 226 days maturity.</h4>
+		</figcaption>
 </figure>
 
 <p>It looks like in the range the calibration stays in the range of applicability of the formula, which is good, but not necessarily always true. The main issue is however that the calibrated parameters with the approximation are not necessarily a good guess for the parameters of the true time-dependent Heston model, precisely because the actual optimal parameters are way outside the range where the approximation is accurate. This is clear in the 226D plot, the best fit from the approx (which is great) ends up a not so good fit for the real time-dependent Heston model. Somewhat interestingly, the approx is actually not so bad on the actual optimal parameters, gotten from a calibration of the model with the Cos method - it is however a less good fit with the approx than the optimal parameters gotten from a calibration of the model with the approximation.</p>
 <p>More recently, Pat Hagan proposed a new approximation for the model, based on a SABR mapping. It seems a bit more precise than the approximation of Benhamou Gobet and Miri, but is not great either. And it is disappointing that the paper does not present any number, nor any plot to assess the quality of the approximation given. Van der Zwaard <a href="https://repository.tudelft.nl/file/File_bf06c85f-2c44-4fef-b94d-9d41e3e6704f">gives</a> some relatively realistic yet simple set of parameters for the Heston model (using Hagan&rsquo;s reparameterization with constant expected variance = 1) and on those, the approximated prices of <strong>at-the-money</strong> options are just not usable:</p>
 <p>If we consider his Table 5.9 (maturity = 1.75 year), we have the following</p>
 <table>
-  <thead>
-      <tr>
-          <th style="text-align: center">Method</th>
-          <th style="text-align: center">Price</th>
-          <th style="text-align: center">Error</th>
-      </tr>
-  </thead>
-  <tbody>
-      <tr>
-          <td style="text-align: center">BGM</td>
-          <td style="text-align: center">4.2206</td>
-          <td style="text-align: center">0.21</td>
-      </tr>
-      <tr>
-          <td style="text-align: center">Hagan</td>
-          <td style="text-align: center">3.3441</td>
-          <td style="text-align: center">0.66</td>
-      </tr>
-      <tr>
-          <td style="text-align: center">Reference</td>
-          <td style="text-align: center">4.0039</td>
-          <td style="text-align: center">0</td>
-      </tr>
-  </tbody>
+	<thead>
+			<tr>
+					<th style="text-align: center">Method</th>
+					<th style="text-align: center">Price</th>
+					<th style="text-align: center">Error</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: center">BGM</td>
+					<td style="text-align: center">4.2206</td>
+					<td style="text-align: center">0.21</td>
+			</tr>
+			<tr>
+					<td style="text-align: center">Hagan</td>
+					<td style="text-align: center">3.3441</td>
+					<td style="text-align: center">0.66</td>
+			</tr>
+			<tr>
+					<td style="text-align: center">Reference</td>
+					<td style="text-align: center">4.0039</td>
+					<td style="text-align: center">0</td>
+			</tr>
+	</tbody>
 </table>
 <p>With Table 5.10 (maturity = 1.3 year), it is even worse:</p>
 <table>
-  <thead>
-      <tr>
-          <th style="text-align: center">Method</th>
-          <th style="text-align: center">Price</th>
-          <th style="text-align: center">Error</th>
-      </tr>
-  </thead>
-  <tbody>
-      <tr>
-          <td style="text-align: center">BGM</td>
-          <td style="text-align: center">0.6659</td>
-          <td style="text-align: center">1.17</td>
-      </tr>
-      <tr>
-          <td style="text-align: center">Hagan</td>
-          <td style="text-align: center">0.2263</td>
-          <td style="text-align: center">1.61</td>
-      </tr>
-      <tr>
-          <td style="text-align: center">Reference</td>
-          <td style="text-align: center">1.8407</td>
-          <td style="text-align: center">0</td>
-      </tr>
-  </tbody>
+	<thead>
+			<tr>
+					<th style="text-align: center">Method</th>
+					<th style="text-align: center">Price</th>
+					<th style="text-align: center">Error</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: center">BGM</td>
+					<td style="text-align: center">0.6659</td>
+					<td style="text-align: center">1.17</td>
+			</tr>
+			<tr>
+					<td style="text-align: center">Hagan</td>
+					<td style="text-align: center">0.2263</td>
+					<td style="text-align: center">1.61</td>
+			</tr>
+			<tr>
+					<td style="text-align: center">Reference</td>
+					<td style="text-align: center">1.8407</td>
+					<td style="text-align: center">0</td>
+			</tr>
+	</tbody>
 </table>
 
   
@@ -403,18 +419,18 @@ should be
 Somewhat interestingly, I noticed that the first order expansion (which is not much more accurate than the proxy itself) seemed to correspond to a previously published approximation from <a href="https://www.scirp.org/journal/paperinformation?paperid=72439">Tommaso Pellegrino</a>, an extension of Bjerksund-Stensland approximation for spread options, although my derivation is very different and allows for higher-order formulae.</p>
 <p>Below is an excerpt of some of the results</p>
 <figure><img src="/post/deelstra_table_basket_spread.png"><figcaption>
-      <h4>Original example from Deelstra et al. for an Basket spread option.</h4>
-    </figcaption>
+			<h4>Original example from Deelstra et al. for an Basket spread option.</h4>
+		</figcaption>
 </figure>
 
 <figure><img src="/post/deelstra_table_asian_basket.png"><figcaption>
-      <h4>Original example from Deelstra et al. for an Asian Basket spread option. The Taylor approximation perform even better due to the Asianing.</h4>
-    </figcaption>
+			<h4>Original example from Deelstra et al. for an Asian Basket spread option. The Taylor approximation perform even better due to the Asianing.</h4>
+		</figcaption>
 </figure>
 
 <figure><img src="/post/krekel_table_asian_spread.png"><figcaption>
-      <h4>Original example from Martin Krekel for an Asian spread option. It was actually challenging to compute accurate Quasi Monte-Carlo prices.</h4>
-    </figcaption>
+			<h4>Original example from Martin Krekel for an Asian spread option. It was actually challenging to compute accurate Quasi Monte-Carlo prices.</h4>
+		</figcaption>
 </figure>
 
 <p>The MM of Martin Krekel consists in a one-dimensional integration of two lognormal moment-mached distributions. It seems that the one-dimensional integration (which is exact for simple spread options) does not really improve the accuracy for the more general asian spread option case: the loss of accuracy due to moment matching dominates the error.</p>
@@ -476,34 +492,19 @@ It is not perfect since it approximates the variance swap price by the expectati
 <p>The idea was studied in the paper <a href="https://papers.ssrn.com/sol3/Delivery.cfm?abstractid=2255550">Heston model: the variance swap calibration</a> by F. Guillaume and W. Schoutens back in 2014. The authors however only used the variance swap calibration as an initial guess. How bad would it be to fix the parameters altogether, as in a variance curve approach?</p>
 <p>It turns out it can be quite bad since the Heston model does not allow to represent many shapes of the variance swap term structure. Below is an example of term-structure calibration on SPX as of October 2024.</p>
 <figure><img src="/post/heston_varswap_ts.png"><figcaption>
-      <h4>Term-structure of variance swap prices.</h4>
-    </figcaption>
+			<h4>Term-structure of variance swap prices.</h4>
+		</figcaption>
 </figure>
 
 <p>The term-structure is V-shaped, and Heston can not fit well to this. The best fit leads to non-sensical parameters with a nearly zero kappa (mean reversion speed) and an exploding long-term mean theta. The next figure shows why it is non-sensical: because the kappa is very small, the variance will very often reach zero.</p>
 <figure><img src="/post/heston_smallkappa_vol_path.png"><figcaption>
-      <h4>Sample path of the variance process (in terms of vol) using the Euler scheme with full truncation.</h4>
-    </figcaption>
+			<h4>Sample path of the variance process (in terms of vol) using the Euler scheme with full truncation.</h4>
+		</figcaption>
 </figure>
 
 <p>The calibration using inverse vega weights on vanilla option prices leads a not much worse fit of the variance swap term structure, but exhibits a much to high, unrealistic vol-of-vol of 184%, while a calibration on equally weighted option prices does not fit the term structure well at all.</p>
 <p>Somewhat interestingly, the Double-Heston model allows to fit the term-structure much better, but it is far from obvious that the resulting calibrated parameters are much more realistic as it typically leads to process with very small kappa or a process with very small theta (but as there are two processes, it may be more acceptable).</p>
 <p>Previously, <a href="/post/unrealistic_variance_swaps_under_schobel_zhu/">I had explored</a> a similar subject for the Schobel-Zhu model. It turns out that Heston is not much more practical either.</p>
-
-  
-</article><article class="post">
-  <h1 class="post-title">
-    <a href="https://chasethedevil.github.io/post/opensuse_tumbleweed/">OpenSuse Tumbleweed to the Rescue</a>
-  </h1>
-  <time datetime="2025-02-06T12:56:42&#43;0100" class="post-date">Thu, Feb 6, 2025</time>
-  <p>I recently upgraded a desktop computer, and to my surprise, the new motherboard was not fully supported by most Linux distributions.
-The main culprit was the network adapter, although the secure boot setup gave me lots of troubles as well. I had only a small usb key (2GB)
-and most (all?) live distributions do not fit on 2GB anymore. With the exception of Ubuntu images, I did not manage to boot from USB hard drive where I dumped the live image ISO, due to Secure boot
-related issues, even when disabling the feature or changing the settings in the BIOS. Using the small USB key worked with Secure boot enabled only.</p>
-<p>So I had to find a distribution with a small size and with a new kernel which supported the network adapter (6.13+). I tried the rawhide Fedora, which has a small network install image, but that just did not work, because it&rsquo;s too alpha.</p>
-<p>I thought most rolling distributions would fit the bill. It turns out they don&rsquo;t, EndeavourOS or Manjaro have relatively recent live install but (a) they are not small enough to fit on the USB key and (b) the images are a few months old where the kernel is too old.</p>
-<p><a href="https://get.opensuse.org/tumbleweed/">OpenSuse Tumbleweed</a> provides a daily updated network installer iso (and a live CD), this is the only thing that worked, and it worked well.</p>
-<p>Overall I was a bit surprised that it was so challenging to find an installable distribution with the latest kernel.</p>
 
   
 </article>

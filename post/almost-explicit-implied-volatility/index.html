@@ -3,7 +3,7 @@
 <head>
   <link href="https://gmpg.org/xfn/11" rel="profile">
   <meta http-equiv="content-type" content="text/html; charset=utf-8">
-  <meta name="generator" content="Hugo 0.161.1">
+  <meta name="generator" content="Hugo 0.165.0">
 
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -122,109 +122,109 @@ If we have a good inverse Gaussian distribution function, the algorithm is clean
 </ul>
 <p>I consider call optiun prices for a fixed strike K = 200 for a forward F = 100, and a time to maturity T = 1.0 year, varying the volatility from 0.02 to 4.0 in steps of 0.01. This constitute 399 samples.</p>
 <table>
-  <thead>
-      <tr>
-          <th>Algorithm</th>
-          <th>vol RMSD</th>
-          <th>vol MAXAD</th>
-          <th>Price MAXAD</th>
-          <th>Rel. Price MAXAD</th>
-          <th>Time</th>
-      </tr>
-  </thead>
-  <tbody>
-      <tr>
-          <td>Jaeckel</td>
-          <td>8.66e-16</td>
-          <td>4.00e-15</td>
-          <td>4.26e-14</td>
-          <td>1.81e-12</td>
-          <td>104 μs</td>
-      </tr>
-      <tr>
-          <td>Healy</td>
-          <td>1.57e-15</td>
-          <td>9.77e-15</td>
-          <td>8.53e-14</td>
-          <td>3.02e-10</td>
-          <td>107  μs</td>
-      </tr>
-      <tr>
-          <td>IG Distribution</td>
-          <td>7.37e-16</td>
-          <td>5.41e-15</td>
-          <td>2.84e-14</td>
-          <td>8.99e-11</td>
-          <td>246 μs</td>
-      </tr>
-      <tr>
-          <td>IG statsmod</td>
-          <td>7.77e-16</td>
-          <td>7.55e-15</td>
-          <td>8.24e-13</td>
-          <td>3.03e-10</td>
-          <td>311 μs</td>
-      </tr>
-  </tbody>
+	<thead>
+			<tr>
+					<th>Algorithm</th>
+					<th>vol RMSD</th>
+					<th>vol MAXAD</th>
+					<th>Price MAXAD</th>
+					<th>Rel. Price MAXAD</th>
+					<th>Time</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Jaeckel</td>
+					<td>8.66e-16</td>
+					<td>4.00e-15</td>
+					<td>4.26e-14</td>
+					<td>1.81e-12</td>
+					<td>104 μs</td>
+			</tr>
+			<tr>
+					<td>Healy</td>
+					<td>1.57e-15</td>
+					<td>9.77e-15</td>
+					<td>8.53e-14</td>
+					<td>3.02e-10</td>
+					<td>107  μs</td>
+			</tr>
+			<tr>
+					<td>IG Distribution</td>
+					<td>7.37e-16</td>
+					<td>5.41e-15</td>
+					<td>2.84e-14</td>
+					<td>8.99e-11</td>
+					<td>246 μs</td>
+			</tr>
+			<tr>
+					<td>IG statsmod</td>
+					<td>7.77e-16</td>
+					<td>7.55e-15</td>
+					<td>8.24e-13</td>
+					<td>3.03e-10</td>
+					<td>311 μs</td>
+			</tr>
+	</tbody>
 </table>
 <p>The inverse Gaussian approach is competitive but still twice slower than Peter Jaeckel&rsquo;s algorithm on this example. How does the error in volatility actually look like?</p>
 <figure><img src="/post/iv_ig_2_400.png"><figcaption>
-      <h4>Error in impled volatility of the various algorithms</h4>
-    </figcaption>
+			<h4>Error in impled volatility of the various algorithms</h4>
+		</figcaption>
 </figure>
 
 <p>The accuracy of the inverse Gaussian looks as good as Jackel&rsquo;s algorithm, when using Julia&rsquo;s package Distibutions.jl (it is slightly less accurate towards low vol, but slightly more accurate for high vols).</p>
 <p>It is revealing to also look at the case of varying strikes for a fixed volatility. We consider a volatility fixed to 0.1 (or 10%) and vary the strike from 100 to 500 by steps of 1.</p>
 <table>
-  <thead>
-      <tr>
-          <th>Algorithm</th>
-          <th>vol RMSD</th>
-          <th>vol MAXAD</th>
-          <th>Price MAXAD</th>
-          <th>Rel. Price MAXAD</th>
-          <th>Time</th>
-      </tr>
-  </thead>
-  <tbody>
-      <tr>
-          <td>JAECKEL</td>
-          <td>6.50e-16</td>
-          <td>2.73e-15</td>
-          <td>7.11e-15</td>
-          <td>6.59e-12</td>
-          <td>154  μs</td>
-      </tr>
-      <tr>
-          <td>HEALY</td>
-          <td>6.56e-16</td>
-          <td>2.73e-15</td>
-          <td>3.55e-14</td>
-          <td>6.59e-12</td>
-          <td>110 μs</td>
-      </tr>
-      <tr>
-          <td>IG Distribution</td>
-          <td>1.21e-15</td>
-          <td>7.76e-15</td>
-          <td>1.78e-14</td>
-          <td>1.95e-11</td>
-          <td>1704 μs</td>
-      </tr>
-      <tr>
-          <td>IG statsmod</td>
-          <td>8.68e-16</td>
-          <td>4.27e-15</td>
-          <td>1.06e-14</td>
-          <td>1.32e-11</td>
-          <td>288 μs</td>
-      </tr>
-  </tbody>
+	<thead>
+			<tr>
+					<th>Algorithm</th>
+					<th>vol RMSD</th>
+					<th>vol MAXAD</th>
+					<th>Price MAXAD</th>
+					<th>Rel. Price MAXAD</th>
+					<th>Time</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>JAECKEL</td>
+					<td>6.50e-16</td>
+					<td>2.73e-15</td>
+					<td>7.11e-15</td>
+					<td>6.59e-12</td>
+					<td>154  μs</td>
+			</tr>
+			<tr>
+					<td>HEALY</td>
+					<td>6.56e-16</td>
+					<td>2.73e-15</td>
+					<td>3.55e-14</td>
+					<td>6.59e-12</td>
+					<td>110 μs</td>
+			</tr>
+			<tr>
+					<td>IG Distribution</td>
+					<td>1.21e-15</td>
+					<td>7.76e-15</td>
+					<td>1.78e-14</td>
+					<td>1.95e-11</td>
+					<td>1704 μs</td>
+			</tr>
+			<tr>
+					<td>IG statsmod</td>
+					<td>8.68e-16</td>
+					<td>4.27e-15</td>
+					<td>1.06e-14</td>
+					<td>1.32e-11</td>
+					<td>288 μs</td>
+			</tr>
+	</tbody>
 </table>
 <p>On this example the Julia Distributions.jl leads to a performance degradation by a factor of 10 and is less accurate. It would be worth investigating exactly where lies the bottleneck, as statsmod custom implementation keeps a good performance profile.</p>
 <figure><img src="/post/iv_ig_K100_500.png"><figcaption>
-      <h4>Error in impled volatility of the various algorithms</h4>
-    </figcaption>
+			<h4>Error in impled volatility of the various algorithms</h4>
+		</figcaption>
 </figure>
 
 
@@ -249,8 +249,9 @@ If we have a good inverse Gaussian distribution function, the algorithm is clean
         (d.head || d.body).appendChild(s);
     })();
 </script>
-<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
-<a href="https://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+		<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+		<a href="https://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+	
     </main>
 
     
