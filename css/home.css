@@ -1,0 +1,47 @@
+:root { color-scheme: dark; font-family: Georgia, "Times New Roman", serif; color: #e4e0e0; background: #0a0909; font-synthesis: none; --bone: #e4e0e0; --ash: #8f8888; --blood: #8f1d1d; --ember: #c2452d; --ochre: #8c8585; --violet: #3b2a4a; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100svh; overflow-x: hidden; background: radial-gradient(ellipse at 70% 35%, #1c1011 0, #100b0c 45%, #0a0909 85%); }
+#fractal { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; cursor: crosshair; opacity: .5; filter: saturate(1.25) brightness(.85) contrast(1.15); }
+body::after { content: ""; position: fixed; inset: 12px; z-index: 3; pointer-events: none; border: 1px solid #8c858544; outline: 1px solid #8c858518; outline-offset: 4px; }
+@media (max-width: 600px) { body::after { inset: 6px; } }
+.grain { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .18; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E"); }
+main { position: relative; z-index: 2; min-height: 100svh; max-width: 1440px; margin: 0 auto; padding: 0 clamp(1.3rem, 6.3vw, 6rem); display: flex; flex-direction: column; }
+header { height: 90px; display: flex; justify-content: space-between; align-items: center; }
+a { color: inherit; text-decoration: none; }
+.brand { display: flex; align-items: center; gap: .7rem; font-family: "UnifrakturMaguntia", "Times New Roman", serif; font-size: 1.45rem; letter-spacing: 0; color: var(--bone); }
+.brand-mark { color: var(--ochre); font-size: 1.65rem; line-height: 1; }
+nav { display: flex; gap: clamp(1.4rem, 4vw, 3.5rem); color: var(--bone); font-size: .85rem; letter-spacing: .08em; font-variant: small-caps; }
+nav a { transition: color .2s ease; } nav a:hover { color: var(--ember); } nav span { color: var(--ochre); margin-left: .2rem; }
+.hero { position: relative; isolation: isolate; width: min(650px, 100%); padding-top: clamp(4rem, 10vh, 7.4rem); padding-bottom: 3rem; }
+.eyebrow, .pi-top, .pi-caption, .fractal-hint { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .14em; font-size: .64rem; }
+.eyebrow { display: flex; align-items: center; gap: .6rem; color: var(--ash); text-transform: uppercase; }
+.live-dot, .hint-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--blood); }
+h1 { margin: 1.5rem 0 1.1rem; font-family: "UnifrakturMaguntia", "Times New Roman", serif; font-weight: 400; font-size: clamp(3.6rem, 8.6vw, 7rem); line-height: 1; letter-spacing: 0; color: var(--bone); }
+h1 em { color: var(--ember); font-style: normal; }
+.intro { max-width: 430px; color: var(--bone); font-size: clamp(1rem, 1.5vw, 1.18rem); line-height: 1.75; font-style: italic; }
+.cta { display: inline-flex; gap: 2rem; align-items: center; margin-top: 1rem; padding: .85rem 1.15rem; border: 1px solid var(--ochre); color: var(--bone); font-size: .9rem; letter-spacing: .06em; font-variant: small-caps; transition: background .2s, color .2s; }
+.cta:hover { background: var(--blood); border-color: var(--blood); color: var(--bone); }
+.cta span { color: var(--ochre); font-size: 1.1rem; }
+.pi-card { margin-top: clamp(3rem, 8vh, 5.7rem); width: min(455px, 100%); padding: 1.6rem 1.35rem 1.1rem; background: #0a0909e6; border: 1px solid #8c858566; border-radius: 999px 999px 2px 2px / 150px 150px 2px 2px; outline: 1px solid #8c858522; outline-offset: 6px; backdrop-filter: blur(6px); }
+.pi-top { display: flex; justify-content: space-between; align-items: center; color: var(--ash); }
+.pi-symbol { color: var(--ochre); font-family: Georgia, serif; font-size: 1.4rem; }
+.pi-equation { margin: .35rem 0 .1rem; color: var(--bone); font-size: 1rem; line-height: 1.5; }
+.pi-equation span { color: var(--ember); }
+.density-equation { margin: .35rem 0; color: var(--ochre); font: .68rem/1.5 ui-monospace, monospace; }
+.density-equation span { color: var(--bone); }
+.pi-caption { max-width: 360px; color: var(--ash); letter-spacing: .025em; font: .68rem/1.5 Georgia, serif; font-style: italic; }
+.pi-readout { margin-top: .55rem; color: var(--ochre); font: .69rem ui-monospace, monospace; }
+.pi-card #method-cycle { margin-top: .85rem; padding: .4rem .55rem; border: 1px solid #8c858588; background: transparent; color: var(--ochre); font: .58rem ui-monospace, monospace; letter-spacing: .1em; cursor: pointer; }
+.pi-card #method-cycle:hover { background: #8f1d1d33; border-color: var(--ember); }
+.method-reference { color: var(--ochre); font-size: inherit; text-decoration: underline; text-decoration-color: #8c858566; text-underline-offset: .18em; white-space: nowrap; }
+.method-reference:hover { color: var(--ember); }
+.method-stats { margin-top: .5rem; color: var(--ash); font: .53rem ui-monospace, monospace; letter-spacing: .08em; }
+.fractal-hint { display: flex; align-items: center; gap: .65rem; margin: auto 0 1.7rem; color: var(--ash); font-size: .58rem; }
+.hint-separator { color: var(--blood); }
+.fractal-hint button { border: 1px solid #8c858555; min-width: 1.45rem; padding: .18rem .32rem; background: #0a0909cc; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
+.fractal-hint button:hover { border-color: var(--ember); color: var(--bone); }
+footer { min-height: 58px; display: flex; justify-content: space-between; align-items: center; color: var(--ash); font-size: .75rem; font-style: italic; }
+@media (min-width: 1000px) { .hero { padding-top: 10vh; } }
+@media (max-width: 700px) { .fractal-hint { flex-wrap: wrap; line-height: 1.8; } .fractal-hint > span:nth-of-type(4) { display: none; } }
+@media (max-width: 600px) { header { height: 72px; } .hero { padding-top: 4rem; } h1 { font-size: clamp(3.4rem, 16vw, 5.4rem); } .pi-card { margin-top: 3rem; } footer span:last-child { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
