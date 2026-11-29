@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en-us" lang="en-us">
+<head>
+  <link href="https://gmpg.org/xfn/11" rel="profile">
+  <meta http-equiv="content-type" content="text/html; charset=utf-8">
+  <meta name="generator" content="Hugo 0.170.1">
+
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>A Good Trackball In 2026 &middot; Chase the Devil</title>
+  <meta name="description" content="" />
+
+  
+  <link type="text/css" rel="stylesheet" href="https://chasethedevil.github.io/css/print.css" media="print">
+  <link type="text/css" rel="stylesheet" href="https://chasethedevil.github.io/css/poole.css">
+  <link type="text/css" rel="stylesheet" href="https://chasethedevil.github.io/css/syntax.css">
+  <link type="text/css" rel="stylesheet" href="https://chasethedevil.github.io/css/hyde.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Abril+Fatface|PT+Sans:400,400i,700">
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+ <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css">
+
+
+  
+  <link rel="apple-touch-icon-precomposed" sizes="144x144" href="/apple-touch-icon-144-precomposed.png">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  
+  <script type="text/javascript"
+  src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML">
+</script>
+
+</head>
+
+  <body class=" ">
+  <aside class="sidebar">
+  <div class="container sidebar-sticky">
+    <div class="sidebar-about">
+      <a href="/blog/"><h1 style="font-family: 'UnifrakturMaguntia', cursive;font-weight: normal;">Chase the Devil</h1></a>
+      <p class="lead">
+       A personal, independent, technical blog 
+      </p>
+    </div>
+
+    <nav>
+      <ul class="sidebar-nav">
+        <li><a href="https://chasethedevil.github.io/">Home</a> </li>
+        <li><a href="/about/"> About </a></li><li><a href="/blog/"> Blog </a></li><li><a href="/blog/post/"> Posts </a></li><li><a href="/blog/tags/"> Tags </a></li>
+      </ul>
+
+        <ul class="sidebar-nav">
+      <li class="sidebar-nav-item">
+      <script type="text/javascript">document.write("<a href=\"mail" + "to:" + new Array("fabien","2ipi.com").join("@") + "?subject=your%20blog\">" + '<i class="fa fa-envelope fa-3x"></i>' + "</" + "a>");</script>
+      
+      
+      
+      
+      
+      
+      <a href="https://twitter.com/logos01"><i class="fa fa-twitter-square fa-3x"></i></a>
+      
+      <a href="https://chasethedevil.github.io/index.xml" type="application/rss+xml"><i class="fa fa-rss-square fa-3x"></i></a>
+      </li>
+    </ul>
+ </nav>
+
+    <p>© 2006-2026 Fabien Le Floc&#39;h. This work is licensed under a Creative Commons Attribution 4.0 International License.</p>
+  </div>
+</aside>
+
+    <main class="content container">
+    <div class="post">
+  <h1>A Good Trackball In 2026</h1>
+  <time datetime=2026-11-28T03:43:00Z class="post-date">Sat, Nov 28, 2026</time>
+  <p>It&rsquo;s been a few years since I switched from using a regular mouse to a trackball. I was tired of the mouse never being in the same place on my desk. With a mouse pad, I would regularly end up moving it beyond the edge of the pad. Even without one, the mouse couldn&rsquo;t be placed too close to the keyboard.</p>
+<p>When I made the switch, Logitech was still selling its <em>Marble Mouse</em> trackball. They were inexpensive, nice-looking, ambidextrous, and finger-operated. I had briefly tried a thumb-operated trackball before and didn&rsquo;t like it.</p>
+<p>The main issue I encountered with the Marble Mouse was the sticky pads underneath, which eventually came unstuck, making the trackball less stable on the desk. The trackball may also not be the most precise (due to its limited DPI). A smaller issue is that the ball can be removed from its socket too easily, making the trackball less convenient to carry around in a backpack.</p>
+<p>Recently, I bought a new trackball for work, and, to my surprise, I find it even better than the Marble Mouse. It&rsquo;s called the <em>ProtoArc EM03 NL</em>. It can operate over Bluetooth or USB. It turns out that having one less cable on the desk is actually quite nice! The ball is bigger and more precise, and the buttons feel much better than those on the Logitech.</p>
+<p>By the way, Logitech no longer sells finger-operated trackballs, and hasn&rsquo;t done so for several years.</p>
+<figure><img src="/post/trackballs.jpg"><figcaption>
+			<h4>Logitech Marble Mouse on the left and ProtoArc EM03 NL on the right.</h4>
+		</figcaption>
+</figure>
+
+<p>Under Linux, I use a very similar setup to scroll using the ball itself, which I really like. My setup uses a right-click while scrolling. The steps are slightly different with the ProtoArc, and also depend on whether you&rsquo;re using Bluetooth or USB.</p>
+<p>When using the USB receiver, the device is named &ldquo;Compx 2.4G Receiver Mouse&rdquo;. KDE doesn&rsquo;t provide a way to configure this setup through its UI, but it&rsquo;s nonetheless easy to achieve (thanks to Gemini):
+Edit ~/.config/kcminputrc and add (or update) the section for your mouse:</p>
+<pre tabindex="0"><code>[Libinput][9639][64097][Compx 2.4G Receiver Mouse]
+ScrollMethod=4
+ScrollButton=275
+</code></pre><p>The above change require logout and login again. But it is possible to use it directly through the two additional commands:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-console" data-lang="console"><span style="display:flex;"><span><span style="color:#888">qdbus6 org.kde.KWin /org/kde/KWin/InputDevice/event19 org.kde.KWin.InputDevice.scrollOnButtonDown true
+</span></span></span><span style="display:flex;"><span><span style="color:#888">qdbus6 org.kde.KWin /org/kde/KWin/InputDevice/event19 org.kde.KWin.InputDevice.scrollButton 275
+</span></span></span></code></pre></div><p>For the Logitech, the kcminputrc section was actually generated properly by KDE plasma and reads</p>
+<pre tabindex="0"><code>[Libinput][1133][50184][Logitech USB Trackball]
+PointerAcceleration=1.000
+ScrollFactor=7
+ScrollMethod=4
+</code></pre>
+</div>
+
+<h2>Comments</h2>
+<div id="disqus_thread"></div>
+<script>
+    window.disqus_config = function () {
+    
+    
+    
+    };
+    (function() {
+        if (["localhost", "127.0.0.1"].indexOf(window.location.hostname) != -1) {
+            document.getElementById('disqus_thread').innerHTML = 'Disqus comments not available by default when the website is previewed locally.';
+            return;
+        }
+        var d = document, s = d.createElement('script'); s.async = true;
+        s.src = '//' + "chasethedevil" + '.disqus.com/embed.js';
+        s.setAttribute('data-timestamp', +new Date());
+        (d.head || d.body).appendChild(s);
+    })();
+</script>
+		<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+		<a href="https://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+	
+    </main>
+
+    
+      
+    
+  </body>
+</html>
