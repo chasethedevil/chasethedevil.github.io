@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en-us" lang="en-us">
+<head>
+  <link href="https://gmpg.org/xfn/11" rel="profile">
+  <meta http-equiv="content-type" content="text/html; charset=utf-8">
+  <meta name="generator" content="Hugo 0.170.1">
+
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>On Scrambling Importance for Sobol &middot; Chase the Devil</title>
+  <meta name="description" content="" />
+
+  
+  <link type="text/css" rel="stylesheet" href="https://chasethedevil.github.io/css/print.css" media="print">
+  <link type="text/css" rel="stylesheet" href="https://chasethedevil.github.io/css/poole.css">
+  <link type="text/css" rel="stylesheet" href="https://chasethedevil.github.io/css/syntax.css">
+  <link type="text/css" rel="stylesheet" href="https://chasethedevil.github.io/css/hyde.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Abril+Fatface|PT+Sans:400,400i,700">
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+ <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css">
+
+
+  
+  <link rel="apple-touch-icon-precomposed" sizes="144x144" href="/apple-touch-icon-144-precomposed.png">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  
+  <script type="text/javascript"
+  src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML">
+</script>
+
+</head>
+
+  <body class=" ">
+  <aside class="sidebar">
+  <div class="container sidebar-sticky">
+    <div class="sidebar-about">
+      <a href="/"><h1 style="font-family: 'UnifrakturMaguntia', cursive;font-weight: normal;">Chase the Devil</h1></a>
+      <p class="lead">
+       A personal, independent, technical blog 
+      </p>
+    </div>
+
+    <nav>
+      <ul class="sidebar-nav">
+        <li><a href="https://chasethedevil.github.io/">Home</a> </li>
+        <li><a href="/about/"> About </a></li><li><a href="/"> Blog </a></li><li><a href="/post/"> Posts </a></li><li><a href="/tags/"> Tags </a></li>
+      </ul>
+
+        <ul class="sidebar-nav">
+      <li class="sidebar-nav-item">
+      <script type="text/javascript">document.write("<a href=\"mail" + "to:" + new Array("fabien","2ipi.com").join("@") + "?subject=your%20blog\">" + '<i class="fa fa-envelope fa-3x"></i>' + "</" + "a>");</script>
+      
+      
+      
+      
+      
+      
+      <a href="https://twitter.com/logos01"><i class="fa fa-twitter-square fa-3x"></i></a>
+      
+      <a href="https://chasethedevil.github.io/index.xml" type="application/rss+xml"><i class="fa fa-rss-square fa-3x"></i></a>
+      </li>
+    </ul>
+ </nav>
+
+    <p>© 2006-2026 Fabien Le Floc&#39;h. This work is licensed under a Creative Commons Attribution 4.0 International License.</p>
+  </div>
+</aside>
+
+    <main class="content container">
+    <div class="post">
+  <h1>On Scrambling Importance for Sobol</h1>
+  <time datetime=2026-08-14T03:43:00Z class="post-date">Fri, Aug 14, 2026</time>
+  <p>There are relatively few studies quantifying the exact efficacy of scrambling over the more traditional random digital shift initialization of Sobol sequences. Consequently, I was pleasantly surprised to discover the paper <a href="https://arxiv.org/abs/2210.16548">&ldquo;The importance of being scrambled: supercharged Quasi Monte Carlo&rdquo;</a>
+ by J. Hok and S. Kucherenko. However, their analysis presents two notable limitations:</p>
+<ul>
+<li><strong>Insufficent Replications:</strong> The choice of only 10 replications (n=10) is too small to definitively conclude that scrambling outperforms a basic digital shift. For an underlying normal distribution, the standard error (SE) of the sample standard deviation (s) is roughly estimated by:
+$$\text{SE} = \frac{s}{\sqrt{2(n-1)}}$$</li>
+<li><strong>Lack of Scale Invariance:</strong> Their implementation of Peter Jäckel’s <a href="http://www.jaeckel.org/HyperbolicLocalVolatility.pdf">hyperbolic local volatility model</a>
+ violates scale invariance. If both the spot price and strike price are scaled down by a factor of 100, the price of a geometric Asian option should logically scale down by 100 as well. This property does not hold true in their code. I replicated their methodology as faithfully as possible using data from the text; my resulting prices were highly similar (yielding a relative error of roughly 10 bps but did not match perfectly).</li>
+</ul>
+<p>To resolve the scaling issue, the correct configuration requires fixing the spot price at 1.0 alongside normalized strikes at 0.8, 1.0, and 1.2.</p>
+<p>Ultimately, the core conclusions highlighted in the paper remain valid, though incorporating a Brownian Bridge framework (indicated by the <code>_bb</code> suffix below) is absolutely essential. Utilizing 64 scrambling paths with an N = 4,096 * 64 setup, we get the following results:</p>
+<figure><img src="/post/heatmap_bb_improvement.png"><figcaption>
+			<h4>Ratio of standard error reduction with Brownian Bridge and 64 randomizations compared to the plain construction. Randomization/Scrambling give nearly equivalent standard errors with the plain construction.</h4>
+		</figcaption>
+</figure>
+
+<h2 id="itm-results-k--08">ITM Results (K = 0.8)</h2>
+<table>
+	<thead>
+			<tr>
+					<th style="text-align: left">Method</th>
+					<th style="text-align: left">Strike</th>
+					<th style="text-align: left">Value</th>
+					<th style="text-align: left">RQMC-SE</th>
+					<th style="text-align: left">replicate-SD</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: left">BURLEY rqmc_plain</td>
+					<td style="text-align: left">0.8</td>
+					<td style="text-align: left">21.0090</td>
+					<td style="text-align: left">3.006e-03</td>
+					<td style="text-align: left">2.405e-02</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">BURLEY rqmc_bb</td>
+					<td style="text-align: left">0.8</td>
+					<td style="text-align: left">20.9972</td>
+					<td style="text-align: left">4.939e-04</td>
+					<td style="text-align: left">3.951e-03</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">OWEN_FAURE_TEZUKA rqmc_plain</td>
+					<td style="text-align: left">0.8</td>
+					<td style="text-align: left">20.9944</td>
+					<td style="text-align: left">3.154e-03</td>
+					<td style="text-align: left">2.523e-02</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">OWEN_FAURE_TEZUKA rqmc_bb</td>
+					<td style="text-align: left">0.8</td>
+					<td style="text-align: left">20.9983</td>
+					<td style="text-align: left">5.721e-04</td>
+					<td style="text-align: left">4.577e-03</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">DIGITAL rqmc_plain</td>
+					<td style="text-align: left">0.8</td>
+					<td style="text-align: left">20.9939</td>
+					<td style="text-align: left">3.169e-03</td>
+					<td style="text-align: left">2.535e-02</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">DIGITAL rqmc_bb</td>
+					<td style="text-align: left">0.8</td>
+					<td style="text-align: left">20.9979</td>
+					<td style="text-align: left">1.342e-03</td>
+					<td style="text-align: left">1.074e-02</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">PHILOX rqmc_plain</td>
+					<td style="text-align: left">0.8</td>
+					<td style="text-align: left">21.0694</td>
+					<td style="text-align: left">2.788e-02</td>
+					<td style="text-align: left">2.230e-01</td>
+			</tr>
+	</tbody>
+</table>
+<h3 id="atm-results-k--10">ATM Results (K = 1.0)</h3>
+<table>
+	<thead>
+			<tr>
+					<th style="text-align: left">Method</th>
+					<th style="text-align: left">Strike</th>
+					<th style="text-align: left">Value</th>
+					<th style="text-align: left">RQMC-SE</th>
+					<th style="text-align: left">replicate-SD</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: left">BURLEY rqmc_plain</td>
+					<td style="text-align: left">1.0</td>
+					<td style="text-align: left">7.17029</td>
+					<td style="text-align: left">4.563e-03</td>
+					<td style="text-align: left">3.650e-02</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">BURLEY rqmc_bb</td>
+					<td style="text-align: left">1.0</td>
+					<td style="text-align: left">7.16948</td>
+					<td style="text-align: left">7.646e-04</td>
+					<td style="text-align: left">6.117e-03</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">OWEN_FAURE_TEZUKA rqmc_plain</td>
+					<td style="text-align: left">1.0</td>
+					<td style="text-align: left">7.17312</td>
+					<td style="text-align: left">4.830e-03</td>
+					<td style="text-align: left">3.864e-02</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">OWEN_FAURE_TEZUKA rqmc_bb</td>
+					<td style="text-align: left">1.0</td>
+					<td style="text-align: left">7.17117</td>
+					<td style="text-align: left">6.064e-04</td>
+					<td style="text-align: left">4.851e-03</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">DIGITAL rqmc_plain</td>
+					<td style="text-align: left">1.0</td>
+					<td style="text-align: left">7.16456</td>
+					<td style="text-align: left">4.493e-03</td>
+					<td style="text-align: left">3.595e-02</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">DIGITAL rqmc_bb</td>
+					<td style="text-align: left">1.0</td>
+					<td style="text-align: left">7.17021</td>
+					<td style="text-align: left">1.124e-03</td>
+					<td style="text-align: left">8.991e-03</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">PHILOX rqmc_plain</td>
+					<td style="text-align: left">1.0</td>
+					<td style="text-align: left">7.21471</td>
+					<td style="text-align: left">2.029e-02</td>
+					<td style="text-align: left">1.623e-01</td>
+			</tr>
+	</tbody>
+</table>
+<h3 id="otm-results-k--12">OTM Results (K = 1.2)</h3>
+<table>
+	<thead>
+			<tr>
+					<th style="text-align: left">Method</th>
+					<th style="text-align: left">Strike</th>
+					<th style="text-align: left">Value</th>
+					<th style="text-align: left">RQMC-SE</th>
+					<th style="text-align: left">replicate-SD</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: left">BURLEY rqmc_plain</td>
+					<td style="text-align: left">1.2</td>
+					<td style="text-align: left">1.31982</td>
+					<td style="text-align: left">4.803e-03</td>
+					<td style="text-align: left">3.843e-02</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">BURLEY rqmc_bb</td>
+					<td style="text-align: left">1.2</td>
+					<td style="text-align: left">1.32574</td>
+					<td style="text-align: left">5.942e-04</td>
+					<td style="text-align: left">4.754e-03</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">OWEN_FAURE_TEZUKA rqmc_plain</td>
+					<td style="text-align: left">1.2</td>
+					<td style="text-align: left">1.32373</td>
+					<td style="text-align: left">4.267e-03</td>
+					<td style="text-align: left">3.414e-02</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">OWEN_FAURE_TEZUKA rqmc_bb</td>
+					<td style="text-align: left">1.2</td>
+					<td style="text-align: left">1.32612</td>
+					<td style="text-align: left">6.606e-04</td>
+					<td style="text-align: left">5.285e-03</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">DIGITAL rqmc_plain</td>
+					<td style="text-align: left">1.2</td>
+					<td style="text-align: left">1.33147</td>
+					<td style="text-align: left">4.510e-03</td>
+					<td style="text-align: left">3.608e-02</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">DIGITAL rqmc_bb</td>
+					<td style="text-align: left">1.2</td>
+					<td style="text-align: left">1.32658</td>
+					<td style="text-align: left">9.143e-04</td>
+					<td style="text-align: left">7.315e-03</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">PHILOX rqmc_plain</td>
+					<td style="text-align: left">1.2</td>
+					<td style="text-align: left">1.33791</td>
+					<td style="text-align: left">9.055e-03</td>
+					<td style="text-align: left">7.244e-02</td>
+			</tr>
+	</tbody>
+</table>
+<p>Similar behavior holds for a regular Asian and the Black model. Under the Black model with no drift, the improvements also holds for ATM and OTM.</p>
+<h3 id="itm-results-k--08-1">ITM Results (K = 0.8)</h3>
+<table>
+	<thead>
+			<tr>
+					<th style="text-align: left">Method</th>
+					<th style="text-align: left">Strike</th>
+					<th style="text-align: left">Value</th>
+					<th style="text-align: left">RQMC-SE</th>
+					<th style="text-align: left">replicate-SD</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: left">BURLEY rqmc_plain</td>
+					<td style="text-align: left">0.8</td>
+					<td style="text-align: left">0.261331</td>
+					<td style="text-align: left">2.377e-04</td>
+					<td style="text-align: left">1.902e-03</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">BURLEY rqmc_bb</td>
+					<td style="text-align: left">0.8</td>
+					<td style="text-align: left">0.261440</td>
+					<td style="text-align: left">3.800e-05</td>
+					<td style="text-align: left">3.040e-04</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">OWEN_FAURE_TEZUKA rqmc_plain</td>
+					<td style="text-align: left">0.8</td>
+					<td style="text-align: left">0.261378</td>
+					<td style="text-align: left">2.462e-04</td>
+					<td style="text-align: left">1.970e-03</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">OWEN_FAURE_TEZUKA rqmc_bb</td>
+					<td style="text-align: left">0.8</td>
+					<td style="text-align: left">0.261487</td>
+					<td style="text-align: left">3.480e-05</td>
+					<td style="text-align: left">2.784e-04</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">DIGITAL rqmc_plain</td>
+					<td style="text-align: left">0.8</td>
+					<td style="text-align: left">0.261524</td>
+					<td style="text-align: left">2.225e-04</td>
+					<td style="text-align: left">1.780e-03</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">DIGITAL rqmc_bb</td>
+					<td style="text-align: left">0.8</td>
+					<td style="text-align: left">0.261458</td>
+					<td style="text-align: left">6.548e-05</td>
+					<td style="text-align: left">5.238e-04</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">PHILOX rqmc_plain</td>
+					<td style="text-align: left">0.8</td>
+					<td style="text-align: left">0.263262</td>
+					<td style="text-align: left">9.820e-04</td>
+					<td style="text-align: left">7.856e-03</td>
+			</tr>
+	</tbody>
+</table>
+<h3 id="atm-results-k--10-1">ATM Results (K = 1.0)</h3>
+<table>
+	<thead>
+			<tr>
+					<th style="text-align: left">Method</th>
+					<th style="text-align: left">Strike</th>
+					<th style="text-align: left">Value</th>
+					<th style="text-align: left">RQMC-SE</th>
+					<th style="text-align: left">replicate-SD</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: left">BURLEY rqmc_plain</td>
+					<td style="text-align: left">1.0</td>
+					<td style="text-align: left">0.180786</td>
+					<td style="text-align: left">2.876e-04</td>
+					<td style="text-align: left">2.301e-03</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">BURLEY rqmc_bb</td>
+					<td style="text-align: left">1.0</td>
+					<td style="text-align: left">0.180913</td>
+					<td style="text-align: left">3.896e-05</td>
+					<td style="text-align: left">3.117e-04</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">OWEN_FAURE_TEZUKA rqmc_plain</td>
+					<td style="text-align: left">1.0</td>
+					<td style="text-align: left">0.180743</td>
+					<td style="text-align: left">2.784e-04</td>
+					<td style="text-align: left">2.227e-03</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">OWEN_FAURE_TEZUKA rqmc_bb</td>
+					<td style="text-align: left">1.0</td>
+					<td style="text-align: left">0.180931</td>
+					<td style="text-align: left">3.514e-05</td>
+					<td style="text-align: left">2.811e-04</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">DIGITAL rqmc_plain</td>
+					<td style="text-align: left">1.0</td>
+					<td style="text-align: left">0.181196</td>
+					<td style="text-align: left">2.686e-04</td>
+					<td style="text-align: left">2.149e-03</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">DIGITAL rqmc_bb</td>
+					<td style="text-align: left">1.0</td>
+					<td style="text-align: left">0.180915</td>
+					<td style="text-align: left">6.917e-05</td>
+					<td style="text-align: left">5.533e-04</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">PHILOX rqmc_plain</td>
+					<td style="text-align: left">1.0</td>
+					<td style="text-align: left">0.182375</td>
+					<td style="text-align: left">8.876e-04</td>
+					<td style="text-align: left">7.100e-03</td>
+			</tr>
+	</tbody>
+</table>
+<h3 id="otm-results-k--12-1">OTM Results (K = 1.2)</h3>
+<table>
+	<thead>
+			<tr>
+					<th style="text-align: left">Method</th>
+					<th style="text-align: left">Strike</th>
+					<th style="text-align: left">Value</th>
+					<th style="text-align: left">RQMC-SE</th>
+					<th style="text-align: left">replicate-SD</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: left">BURLEY rqmc_plain</td>
+					<td style="text-align: left">1.2</td>
+					<td style="text-align: left">0.125452</td>
+					<td style="text-align: left">3.352e-04</td>
+					<td style="text-align: left">2.682e-03</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">BURLEY rqmc_bb</td>
+					<td style="text-align: left">1.2</td>
+					<td style="text-align: left">0.125638</td>
+					<td style="text-align: left">3.857e-05</td>
+					<td style="text-align: left">3.085e-04</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">OWEN_FAURE_TEZUKA rqmc_plain</td>
+					<td style="text-align: left">1.2</td>
+					<td style="text-align: left">0.125484</td>
+					<td style="text-align: left">2.962e-04</td>
+					<td style="text-align: left">2.369e-03</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">OWEN_FAURE_TEZUKA rqmc_bb</td>
+					<td style="text-align: left">1.2</td>
+					<td style="text-align: left">0.125641</td>
+					<td style="text-align: left">3.642e-05</td>
+					<td style="text-align: left">2.913e-04</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">DIGITAL rqmc_plain</td>
+					<td style="text-align: left">1.2</td>
+					<td style="text-align: left">0.126028</td>
+					<td style="text-align: left">3.105e-04</td>
+					<td style="text-align: left">2.484e-03</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">DIGITAL rqmc_bb</td>
+					<td style="text-align: left">1.2</td>
+					<td style="text-align: left">0.125622</td>
+					<td style="text-align: left">7.113e-05</td>
+					<td style="text-align: left">5.690e-04</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">PHILOX rqmc_plain</td>
+					<td style="text-align: left">1.2</td>
+					<td style="text-align: left">0.126773</td>
+					<td style="text-align: left">7.702e-04</td>
+					<td style="text-align: left">6.161e-03</td>
+			</tr>
+	</tbody>
+</table>
+<p>I also realized that the digital shift can be implemented by just setting the first point (0,0,0,&hellip;,0) to a random point before applying the classic greycode Sobol construction, which is much simpler than any other randomization technique.</p>
+
+</div>
+
+<h2>Comments</h2>
+<div id="disqus_thread"></div>
+<script>
+    window.disqus_config = function () {
+    
+    
+    
+    };
+    (function() {
+        if (["localhost", "127.0.0.1"].indexOf(window.location.hostname) != -1) {
+            document.getElementById('disqus_thread').innerHTML = 'Disqus comments not available by default when the website is previewed locally.';
+            return;
+        }
+        var d = document, s = d.createElement('script'); s.async = true;
+        s.src = '//' + "chasethedevil" + '.disqus.com/embed.js';
+        s.setAttribute('data-timestamp', +new Date());
+        (d.head || d.body).appendChild(s);
+    })();
+</script>
+		<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+		<a href="https://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+	
+    </main>
+
+    
+      
+    
+  </body>
+</html>
